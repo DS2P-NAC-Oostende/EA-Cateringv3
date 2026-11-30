@@ -24,7 +24,7 @@
     //         Jij bereikt het dan met  ...?bestellijst=1  achter het adres.
     // true  = het tabblad staat gewoon in de kopbalk, voor iedereen.
     // Verander alleen dit ene woord als je hem vrijgeeft.
-    const VRIJGEGEVEN = true;
+    const VRIJGEGEVEN = false;
     // =========================================================
     window.BESTELLIJST_ZICHTBAAR = VRIJGEGEVEN ||
         new URLSearchParams(location.search).has("bestellijst") ||
@@ -55,8 +55,10 @@
             kolRecept: "Recept", kolHoeVaak: "Hoe vaak", kolLevertOp: "Levert op", verwijderen: "Verwijderen",
             hoeVaakLabel: (naam) => `Hoe vaak maak je ${naam}`, verwijderLabel: (naam) => `${naam} verwijderen`,
             porties: (n) => `${n} porties`, keerMaal: (a, b) => `${a} \u00d7 ${b}`,
+            opbrengst: (n, e) => `${n} ${e}`, eenheid: (e) => e,
             bereidingen: (n) => `${n} bereiding${n > 1 ? "en" : ""}`, geenPorties: "aantal porties niet in het boek",
-            basisPorties: (n) => `1\u00d7 = ${n} porties`, basisBron: "1\u00d7 = \u00e9\u00e9n bereiding volgens het bronrecept",
+            basisPorties: (n) => `1\u00d7 = ${n} porties`, basisOpbrengst: (n, e) => `1\u00d7 = ${n} ${e}`,
+            basisBron: "1\u00d7 = \u00e9\u00e9n bereiding volgens het bronrecept",
             stap3: "Bestellijst", afdrukken: "Afdrukken (A4)", excel: "Excel-bestand (CSV)",
             sortering: (x) => "Sortering: " + x, perGroep: "per productgroep", alfabetisch: "alfabetisch",
             wissen: "Lijst wissen", wisVraag: "De hele lijst wissen?",
@@ -81,7 +83,7 @@
             csvKolommen: ["Productgroep", "Ingredient", "Hoeveelheid", "Eenheid", "Ook geteld als", "Uit recept(en)"],
             csvRecepten: ["Gekozen recepten", "Hoe vaak", "Levert op"], volgensBron: "volgens bronrecept", blz: "blz.",
             bestandsnaam: "bestellijst", datumTaal: "nl-BE",
-            receptgroepen: { "Voorgerechten": "Voorgerechten", "Hoofdgerechten": "Hoofdgerechten", "Sauzen": "Sauzen", "Desserts": "Desserts", "Ontbijt & Snacks": "Ontbijt & Snacks", "Blauwe Hap": "Blauwe Hap" }
+            receptgroepen: { "Voorgerechten": "Voorgerechten", "Hoofdgerechten": "Hoofdgerechten", "Sauzen": "Sauzen", "Desserts": "Desserts", "Ontbijt & Snacks": "Ontbijt & Snacks", "Blauwe Hap": "Blauwe Hap", "Bakkerij": "Bakkerij" }
         },
         fr: {
             uitlegKop: "Comment \u00e7a marche.",
@@ -100,7 +102,14 @@
             hoeVaakLabel: (naam) => `Combien de fois pr\u00e9parez-vous ${naam}`, verwijderLabel: (naam) => `Supprimer ${naam}`,
             porties: (n) => `${n} portions`, keerMaal: (a, b) => `${a} \u00d7 ${b}`,
             bereidingen: (n) => `${n} pr\u00e9paration${n > 1 ? "s" : ""}`, geenPorties: "nombre de portions absent du livre",
-            basisPorties: (n) => `1\u00d7 = ${n} portions`, basisBron: "1\u00d7 = une pr\u00e9paration selon la recette d'origine",
+            opbrengst: (n, e) => `${n} ${e}`,
+            eenheid: (e) => ({ porties: "portions", stuks: "pi\u00e8ces", broden: "pains", broodjes: "petits pains",
+                plakken: "tranches", taarten: "tartes", cakes: "cakes", bodems: "fonds", koeken: "biscuits",
+                punten: "parts", stokken: "baguettes", vlaaien: "tartes", croissants: "croissants",
+                soezen: "choux", tulbanden: "kouglofs" }[e] || e),
+            basisPorties: (n) => `1\u00d7 = ${n} portions`,
+            basisOpbrengst: (n, e) => `1\u00d7 = ${n} ${e}`,
+            basisBron: "1\u00d7 = une pr\u00e9paration selon la recette d'origine",
             stap3: "Liste de commande", afdrukken: "Imprimer (A4)", excel: "Fichier Excel (CSV)",
             sortering: (x) => "Tri : " + x, perGroep: "par groupe de produits", alfabetisch: "alphab\u00e9tique",
             wissen: "Effacer la liste", wisVraag: "Effacer toute la liste ?",
@@ -125,7 +134,7 @@
             csvKolommen: ["Groupe de produits", "Ingredient", "Quantite", "Unite", "Compte aussi comme", "De la (des) recette(s)"],
             csvRecepten: ["Recettes choisies", "Combien de fois", "Donne"], volgensBron: "selon la recette d'origine", blz: "p.",
             bestandsnaam: "liste-de-commande", datumTaal: "fr-BE",
-            receptgroepen: { "Voorgerechten": "Entr\u00e9es", "Hoofdgerechten": "Plats principaux", "Sauzen": "Sauces", "Desserts": "Desserts", "Ontbijt & Snacks": "Petit-d\u00e9jeuner & snacks", "Blauwe Hap": "Blauwe Hap" }
+            receptgroepen: { "Voorgerechten": "Entr\u00e9es", "Hoofdgerechten": "Plats principaux", "Sauzen": "Sauces", "Desserts": "Desserts", "Ontbijt & Snacks": "Petit-d\u00e9jeuner & snacks", "Blauwe Hap": "Blauwe Hap", "Bakkerij": "Boulangerie" }
         },
         en: {
             uitlegKop: "How this works.",
@@ -144,7 +153,14 @@
             hoeVaakLabel: (naam) => `How many times do you make ${naam}`, verwijderLabel: (naam) => `Remove ${naam}`,
             porties: (n) => `${n} portions`, keerMaal: (a, b) => `${a} \u00d7 ${b}`,
             bereidingen: (n) => `${n} batch${n > 1 ? "es" : ""}`, geenPorties: "portion count not in the book",
-            basisPorties: (n) => `1\u00d7 = ${n} portions`, basisBron: "1\u00d7 = one batch as in the source recipe",
+            opbrengst: (n, e) => `${n} ${e}`,
+            eenheid: (e) => ({ porties: "portions", stuks: "pieces", broden: "loaves", broodjes: "rolls",
+                plakken: "slices", taarten: "tarts", cakes: "cakes", bodems: "bases", koeken: "biscuits",
+                punten: "slices", stokken: "baguettes", vlaaien: "tarts", croissants: "croissants",
+                soezen: "choux buns", tulbanden: "bundt cakes" }[e] || e),
+            basisPorties: (n) => `1\u00d7 = ${n} portions`,
+            basisOpbrengst: (n, e) => `1\u00d7 = ${n} ${e}`,
+            basisBron: "1\u00d7 = one batch as in the source recipe",
             stap3: "Order list", afdrukken: "Print (A4)", excel: "Excel file (CSV)",
             sortering: (x) => "Sorting: " + x, perGroep: "by product group", alfabetisch: "alphabetical",
             wissen: "Clear list", wisVraag: "Clear the whole list?",
@@ -169,7 +185,7 @@
             csvKolommen: ["Product group", "Ingredient", "Quantity", "Unit", "Also counted as", "From recipe(s)"],
             csvRecepten: ["Chosen recipes", "How often", "Yields"], volgensBron: "as in the source recipe", blz: "p.",
             bestandsnaam: "order-list", datumTaal: "en-GB",
-            receptgroepen: { "Voorgerechten": "Starters", "Hoofdgerechten": "Main courses", "Sauzen": "Sauces", "Desserts": "Desserts", "Ontbijt & Snacks": "Breakfast & snacks", "Blauwe Hap": "Blauwe Hap" }
+            receptgroepen: { "Voorgerechten": "Starters", "Hoofdgerechten": "Main courses", "Sauzen": "Sauces", "Desserts": "Desserts", "Ontbijt & Snacks": "Breakfast & snacks", "Blauwe Hap": "Blauwe Hap", "Bakkerij": "Bakery" }
         }
     };
     const taalNu = () => { let t = "nl"; try { t = localStorage.getItem("nac-lang") || "nl"; } catch (e) {} return TEKST[t] ? t : "nl"; };
@@ -276,7 +292,7 @@
         ["Vlees & gevogelte", ["kip", "hoen", "haan", "kalkoen", "eend", "varken", "rund", "gehakt", "ham", "spek", "bacon", "worst", "lam", "biefstuk", "schnitzel", "rib", "lever", "poulet", "sate", "karbonade", "shoarma", "gyros", "burger", "vlees", "speklap", "chipolata", "merguez", "knakworst", "frikandel", "bitterbal", "kroket"]],
         ["Zuivel & eieren", ["melk", "boter", "margarine", "kaas", "room", "slagroom", "yoghurt", "kwark", "ei", "eieren", "eigeel", "eiwit", "mozzarella", "parmezaan", "feta", "creme", "mascarpone", "vla", "pudding"]],
         ["Groenten & fruit", ["ui", "uien", "sjalot", "knoflook", "wortel", "prei", "paprika", "tomaat", "tomaten", "komkommer", "sla", "appel", "peer", "peren", "banaan", "banan", "ananas", "citroen", "limoen", "sinaasappel", "mandarijn", "aardappel", "kool", "bloemkool", "spitskool", "spinazie", "boon", "bonen", "erwt", "courgette", "aubergine", "champignon", "paddenstoel", "peterselie", "bieslook", "selder", "koolrabi", "bleekselderij", "venkel", "pompoen", "rabarber", "aardbei", "framboos", "bosbes", "perzik", "abrikoos", "pruim", "kers", "mango", "meloen", "druif", "druiven", "dadel", "radijs", "biet", "witloof", "andijve", "broccoli", "asperge", "artisjok", "olijf", "olijven", "mais", "schorseneren", "pastinaak", "knolselder", "rucola", "veldsalade", "waterkers", "dille", "basilicum", "tijm", "rozemarijn", "salie", "munt", "oregano", "laurier", "kervel", "gember", "rozijn", "vrucht", "vruchten", "fruit"]],
-        ["Droge waren, kruiden & oliën", ["bloem", "meel", "rijst", "pasta", "spaghetti", "macaroni", "noedel", "couscous", "bulgur", "quinoa", "linze", "griesmeel", "maizena", "zetmeel", "suiker", "zout", "peper", "bouillon", "fond", "azijn", "olie", "mosterd", "kerrie", "curry", "nootmuskaat", "kaneel", "kruidnagel", "kardemom", "komijn", "koriander", "chilipoeder", "cayenne", "gelatine", "chocolade", "cacao", "noot", "noten", "amandel", "walnoot", "hazelnoot", "pinda", "kokos", "honing", "stroop", "siroop", "jam", "confituur", "ketchup", "mayonaise", "gist", "bakpoeder", "vanille", "custard", "paneermeel", "brood", "beschuit", "koek", "speculaas", "wijn", "bier", "rum", "cognac", "likeur", "water", "thee", "koffie", "sap", "pesto", "pickles", "piccalilly", "augurk", "kappertjes", "specerij", "kruiden", "zonnebloemolie", "olijfolie", "arachideolie", "slaolie", "frituurolie", "tortilla", "wrap", "puntje", "puntjes", "pistolet", "baguette", "tabasco", "worcester", "balsamico"]],
+        ["Droge waren, kruiden & oliën", ["bloem", "meel", "rijst", "pasta", "spaghetti", "macaroni", "noedel", "couscous", "bulgur", "quinoa", "linze", "griesmeel", "maizena", "zetmeel", "suiker", "zout", "peper", "bouillon", "fond", "azijn", "olie", "mosterd", "kerrie", "curry", "nootmuskaat", "kaneel", "kruidnagel", "kardemom", "komijn", "koriander", "chilipoeder", "cayenne", "gelatine", "chocolade", "cacao", "noot", "noten", "amandel", "walnoot", "hazelnoot", "pinda", "kokos", "honing", "stroop", "siroop", "jam", "confituur", "ketchup", "mayonaise", "gist", "bakpoeder", "vanille", "custard", "paneermeel", "brood", "beschuit", "koek", "speculaas", "wijn", "bier", "rum", "cognac", "likeur", "water", "thee", "koffie", "sap", "pesto", "pickles", "piccalilly", "augurk", "kappertjes", "specerij", "kruiden", "zonnebloemolie", "olijfolie", "arachideolie", "slaolie", "frituurolie", "tortilla", "wrap", "puntje", "puntjes", "pistolet", "baguette", "tabasco", "worcester", "balsamico", "patent", "subliem", "zeeuws", "basterd", "melissuiker", "hardbrood", "fermipan", "spijs", "korstdeeg", "bladerdeeg", "krent", "rozijn", "rozien", "sukade", "bigareaux", "potpouri", "potpourri", "ammonium", "mix", "kapsel", "bavarois", "musli", "granen", "pastry"]],
     ];
 
     const zonderAccent = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -360,14 +376,22 @@
         keuze = keuze.filter((k) => PER_ID[k.id]);     // weggevallen recept ook van de lijst
     }
 
-    // Hoeveel porties levert 1x op? Staat het niet in het boek, dan null.
+    // Wat levert 1x op? Kookboeken rekenen in personen, het bakkerijboek in
+    // stuks, broden of plakken. Staat er niets bruikbaars, dan null.
+    const OPBRENGST = /(\d+)\s*(personen|porties|stuks|broodjes|broden|plakken|taarten|cakes|bodems|koeken|punten|stokken|vlaaien|croissants|soezen|tulbanden)/i;
     function portiesPerKeer(recept) {
-        const m = String(recept.servings || "").match(/(\d+)\s*personen/i);
+        const m = String(recept.servings || "").match(OPBRENGST);
         return m ? parseInt(m[1], 10) : null;
+    }
+    function eenheidVan(recept) {
+        const m = String(recept.servings || "").match(OPBRENGST);
+        if (!m) return "porties";
+        const w = m[2].toLowerCase();
+        return (w === "personen" || w === "porties") ? "porties" : w;
     }
     function basisTekst(recept) {
         const p = portiesPerKeer(recept);
-        return p ? T().basisPorties(p) : T().basisBron;
+        return p ? T().basisOpbrengst(p, T().eenheid(eenheidVan(recept))) : T().basisBron;
     }
 
     // ---------------------------------------------------------
@@ -592,7 +616,7 @@
                     <span class="r-bron">${veilig(receptGroep(r.group || ""))}${r.book ? " · " + veilig(r.book) : ""} · ${veilig(basisTekst(r))}</span></td>
                 <td><input type="number" min="1" step="1" value="${maal}" data-keer="${veilig(id)}" aria-label="${veilig(T().hoeVaakLabel(r.name))}"> &times;</td>
                 <td class="bl-porties">${p
-                    ? `<b>${veilig(T().porties(maal * p))}</b><small>${veilig(T().keerMaal(maal, p))}</small>`
+                    ? `<b>${veilig(T().opbrengst(maal * p, T().eenheid(eenheidVan(r))))}</b><small>${veilig(T().keerMaal(maal, p))}</small>`
                     : `<b>${veilig(T().bereidingen(maal))}</b><small>${veilig(T().geenPorties)}</small>`}</td>
                 <td><button type="button" class="bl-weg" data-weg="${veilig(id)}" aria-label="${veilig(T().verwijderLabel(r.name))}">&times;</button></td>
             </tr>`;
@@ -655,7 +679,7 @@
         const datum = nu.toLocaleDateString(T().datumTaal, { day: "2-digit", month: "long", year: "numeric" });
         $("blAfdrukInfo").textContent = T().opgemaakt(datum) + keuze.map(({ id, keer }) => {
             const r = PER_ID[id], p = portiesPerKeer(r), maal = Number(keer) > 0 ? Number(keer) : 1;
-            return `${r.name} ${maal}×${p ? " (" + T().porties(maal * p) + ")" : ""}`;
+            return `${r.name} ${maal}×${p ? " (" + T().opbrengst(maal * p, T().eenheid(eenheidVan(r))) + ")" : ""}`;
         }).join(" · ");
     }
 
@@ -682,7 +706,7 @@
         uit.push(rij(T().csvRecepten.concat(["", "", ""])));
         keuze.forEach(({ id, keer }) => {
             const r = PER_ID[id], p = portiesPerKeer(r), maal = Number(keer) > 0 ? Number(keer) : 1;
-            uit.push(rij([r.name, maal + "×", p ? T().porties(maal * p) : T().volgensBron, r.book || "", r.page ? T().blz + " " + r.page : "", ""]));
+            uit.push(rij([r.name, maal + "×", p ? T().opbrengst(maal * p, T().eenheid(eenheidVan(r))) : T().volgensBron, r.book || "", r.page ? T().blz + " " + r.page : "", ""]));
         });
 
         // ﻿ zodat Excel de accenten goed leest; puntkomma's omdat Excel hier met komma's rekent
@@ -785,7 +809,7 @@
         const cel = veld.closest("tr") && veld.closest("tr").querySelector(".bl-porties");
         if (!cel) return;
         const r = PER_ID[k.id], p = portiesPerKeer(r), maal = k.keer;
-        cel.innerHTML = p ? `<b>${veilig(T().porties(maal * p))}</b><small>${veilig(T().keerMaal(maal, p))}</small>`
+        cel.innerHTML = p ? `<b>${veilig(T().opbrengst(maal * p, T().eenheid(eenheidVan(r))))}</b><small>${veilig(T().keerMaal(maal, p))}</small>`
             : `<b>${veilig(T().bereidingen(maal))}</b><small>${veilig(T().geenPorties)}</small>`;
     }
 

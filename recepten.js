@@ -24,7 +24,8 @@
 // =============================================================
 
 (function () {
-    const DATA = "recepten-data.js?v=1";
+    const DATA = "recepten-data.js?v=2";
+    const BEELD = "recepten-beeld/";       // foto's uit het bronboek
     const PER_KEER = 24;
 
     // Hoeveel recepten bij elke video horen (gegenereerd samen met recepten-data.js),
@@ -42,7 +43,7 @@
             zoek: "Bijvoorbeeld erwtensoep, kip of santen", wis: "Wissen",
             beschikbaar: (n, v) => `${n} recepten, waarvan ${v} met instructievideo`,
             laden: "Recepten laden…", laadFout: "De recepten konden niet geladen worden. Controleer de verbinding en probeer opnieuw.", opnieuw: "Opnieuw proberen",
-            groepen: ["Alle recepten", "Voorgerechten", "Hoofdgerechten", "Sauzen", "Desserts", "Ontbijt & Snacks", "Blauwe Hap"],
+            groepen: ["Alle recepten", "Voorgerechten", "Hoofdgerechten", "Sauzen", "Desserts", "Ontbijt & Snacks", "Blauwe Hap", "Bakkerij"],
             recepten: n => n === 1 ? "1 recept" : `${n} recepten`, alles: "Alles",
             boeken: "Bronboeken", allesAan: "Alles aan", allesUit: "Alles uit", alleBoeken: "alle boeken aan", boekenAan: (a, b) => `${a} van ${b} aan`,
             zoekres: "Zoekresultaten", meer: "Meer recepten tonen",
@@ -50,6 +51,7 @@
             metTechniek: "Recepten met de techniek", wisFilter: "Filter wissen",
             terug: "← Terug naar de lijst", naarGroepen: "← Alle hoofdgroepen", naarStart: "← Naar alle recepten", zoekIn: g => `Zoek in ${g}`, receptuur: "Receptuur", volgensBron: "volgens bronrecept", tijd: "Tijd", bron: "Bron", pagina: "pagina",
             videos: "Instructievideo's bij dit recept", videoUitleg: "De video's tonen de techniek, niet dit specifieke recept.", stap: "stap",
+            fotos: "Foto's uit het boek", fotoVan: (n) => `Foto van ${n}, tik om te vergroten`, sluiten: "Sluiten",
             ingredienten: "Ingrediënten", ingredient: "Ingrediënt", hoeveelheid: "Hoeveelheid", bereiding: "Bereidingswijze",
             gezond: "Gezondere variant (volgens bron)", tip: "Tip", aandacht: "Aandachtspunt",
             print: "Recept afdrukken", deel: "Link kopiëren", gekopieerd: "Link gekopieerd",
@@ -64,7 +66,7 @@
             zoek: "Par exemple soupe aux pois, poulet ou santen", wis: "Effacer",
             beschikbaar: (n, v) => `${n} recettes, dont ${v} avec vidéo d'instruction`,
             laden: "Chargement des recettes…", laadFout: "Impossible de charger les recettes. Vérifiez la connexion et réessayez.", opnieuw: "Réessayer",
-            groepen: ["Toutes les recettes", "Entrées", "Plats principaux", "Sauces", "Desserts", "Petit-déjeuner & snacks", "Blauwe Hap"],
+            groepen: ["Toutes les recettes", "Entrées", "Plats principaux", "Sauces", "Desserts", "Petit-déjeuner & snacks", "Blauwe Hap", "Boulangerie"],
             recepten: n => n === 1 ? "1 recette" : `${n} recettes`, alles: "Tout",
             boeken: "Livres sources", allesAan: "Tout activer", allesUit: "Tout désactiver", alleBoeken: "tous les livres activés", boekenAan: (a, b) => `${a} sur ${b} activés`,
             zoekres: "Résultats", meer: "Afficher plus de recettes",
@@ -72,6 +74,7 @@
             metTechniek: "Recettes avec la technique", wisFilter: "Effacer le filtre",
             terug: "← Retour à la liste", naarGroepen: "← Tous les groupes", naarStart: "← Toutes les recettes", zoekIn: g => `Rechercher dans ${g}`, receptuur: "Portions", volgensBron: "selon la recette source", tijd: "Temps", bron: "Source", pagina: "page",
             videos: "Vidéos d'instruction pour cette recette", videoUitleg: "Les vidéos montrent la technique, pas cette recette précise.", stap: "étape",
+            fotos: "Photos du livre", fotoVan: (n) => `Photo de ${n}, touchez pour agrandir`, sluiten: "Fermer",
             ingredienten: "Ingrédients", ingredient: "Ingrédient", hoeveelheid: "Quantité", bereiding: "Préparation",
             gezond: "Variante plus saine (selon la source)", tip: "Astuce", aandacht: "Point d'attention",
             print: "Imprimer la recette", deel: "Copier le lien", gekopieerd: "Lien copié",
@@ -86,7 +89,7 @@
             zoek: "For example erwtensoep, kip or santen", wis: "Clear",
             beschikbaar: (n, v) => `${n} recipes, ${v} with an instruction video`,
             laden: "Loading recipes…", laadFout: "The recipes could not be loaded. Check the connection and try again.", opnieuw: "Try again",
-            groepen: ["All recipes", "Starters", "Main courses", "Sauces", "Desserts", "Breakfast & snacks", "Blauwe Hap"],
+            groepen: ["All recipes", "Starters", "Main courses", "Sauces", "Desserts", "Breakfast & snacks", "Blauwe Hap", "Bakery"],
             recepten: n => n === 1 ? "1 recipe" : `${n} recipes`, alles: "All",
             boeken: "Source books", allesAan: "All on", allesUit: "All off", alleBoeken: "all books on", boekenAan: (a, b) => `${a} of ${b} on`,
             zoekres: "Search results", meer: "Show more recipes",
@@ -94,6 +97,7 @@
             metTechniek: "Recipes using", wisFilter: "Clear filter",
             terug: "← Back to the list", naarGroepen: "← All groups", naarStart: "← All recipes", zoekIn: g => `Search in ${g}`, receptuur: "Yield", volgensBron: "as in source recipe", tijd: "Time", bron: "Source", pagina: "page",
             videos: "Instruction videos for this recipe", videoUitleg: "The videos show the technique, not this specific recipe.", stap: "step",
+            fotos: "Photos from the book", fotoVan: (n) => `Photo of ${n}, tap to enlarge`, sluiten: "Close",
             ingredienten: "Ingredients", ingredient: "Ingredient", hoeveelheid: "Quantity", bereiding: "Method",
             gezond: "Healthier option (from source)", tip: "Tip", aandacht: "Note",
             print: "Print recipe", deel: "Copy link", gekopieerd: "Link copied",
@@ -111,7 +115,8 @@
         ["Sauzen", '<path d="M4 9h12v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM16 11h5M7 4c0 1.2 1 1.2 1 2.4M11 4c0 1.2 1 1.2 1 2.4"/>'],
         ["Desserts", '<path d="M6 13h12l-1.5 7h-9zM6 13a3 3 0 0 1 1-5.5 5 5 0 0 1 10 0A3 3 0 0 1 18 13M12 3v1.5"/>'],
         ["Ontbijt & Snacks", '<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3"/>'],
-        ["Blauwe Hap", '<path d="M3 12h18a9 8 0 0 1-18 0zM7 12a5 4 0 0 1 10 0M14 3l4.5 5.5M17.5 2.5l3.5 5"/>']
+        ["Blauwe Hap", '<path d="M3 12h18a9 8 0 0 1-18 0zM7 12a5 4 0 0 1 10 0M14 3l4.5 5.5M17.5 2.5l3.5 5"/>'],
+        ["Bakkerij", '<path d="M4 13a8 5 0 0 1 16 0v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9.5 11.5l1.5 3M13 11.5l1.5 3"/>']
     ];
     const groepNaam = naam => T().groepen[GROEPEN.findIndex(g => g[0] === naam)] || naam;
 
@@ -210,6 +215,7 @@
         $("rcMeer").onclick = () => { limiet += PER_KEER; tekenResultaten(); };
         $("rcLijst").onclick = e => { const k = e.target.closest(".rc-kaart"); if (k) { scrollLijst = window.scrollY; toonRecept(k.dataset.id); } };
         $("rcRecept").onclick = e => {
+            const b = e.target.closest("[data-beeld]"); if (b) return toonBeeld(b.dataset.beeld);
             const v = e.target.closest("[data-video]"); if (v) return speel(v.dataset.video);
             if (e.target.closest("#rcTerug")) return terugStap("recept");
             if (e.target.closest("#rcPrint")) return window.print();
@@ -341,6 +347,22 @@
     const stapNummer = (r, i) => r.steps.slice(0, i + 1).filter(s => !isKop(s)).length || 1;
 
     // opnieuw = alleen opnieuw tekenen (taalwissel), geen nieuwe geschiedenisstap
+    // Sommige recepten bestaan uit deelbereidingen (harde wenerdeeg, cake
+    // beslag, vulling). Het vierde veld van een ingredient zegt bij welke het
+    // hoort; die groeperen we onder een tussenkopje, zoals in het kookboek.
+    function ingredientRijen(r) {
+        let nu = null;
+        return r.ingredients.map((i) => {
+            const deel = i[3] || "";
+            let kop = "";
+            if (deel !== nu) {
+                nu = deel;
+                if (deel) kop = `<tr class="rc-deelkop"><td colspan="2">${esc(deel.charAt(0).toUpperCase() + deel.slice(1))}</td></tr>`;
+            }
+            return kop + `<tr><td>${esc(i[0])}</td><td>${esc(i[1])}${i[2] ? " " + esc(i[2]) : ""}</td></tr>`;
+        }).join("");
+    }
+
     function toonRecept(id, zonderScroll, opnieuw) {
         const r = recepten.find(x => x.id === id); if (!r) return;
         actief = id;
@@ -362,11 +384,12 @@
                 <div class="rc-feiten">${feiten.join("")}</div>
                 ${T().nlNoot ? `<p style="margin-top:.6rem;font-size:.85rem;color:var(--tekst-zacht)">${esc(T().nlNoot)}</p>` : ""}
             </div>
-            ${r.videos ? `<div class="rc-videoblok"><p class="rc-paneel-kop">${esc(T().videos)}</p><div class="rc-chips">${r.videos.map(([v, s]) => knop(v, "rc-vknop", `<small>${esc(T().stap)} ${stapNummer(r, s)}</small>`)).join("")}</div><p>${esc(T().videoUitleg)}</p></div>` : ""}
+            ${(r.images || []).length ? `<div class="rc-beeld" role="group" aria-label="${esc(T().fotos)}">${r.images.map((n, i) => `<button type="button" class="rc-beeld-knop" data-beeld="${esc(BEELD + n)}" aria-label="${esc(T().fotoVan(r.name))}"><img src="${esc(BEELD + n)}" alt="${esc(r.name)}" loading="lazy" decoding="async"></button>`).join("")}</div>` : ""}
+            ${(r.videos || []).length ? `<div class="rc-videoblok"><p class="rc-paneel-kop">${esc(T().videos)}</p><div class="rc-chips">${r.videos.map(([v, s]) => knop(v, "rc-vknop", `<small>${esc(T().stap)} ${stapNummer(r, s)}</small>`)).join("")}</div><p>${esc(T().videoUitleg)}</p></div>` : ""}
             <div class="rc-kolommen">
                 <section><h3>${esc(T().ingredienten)}</h3>
                     <table><thead><tr><th>${esc(T().ingredient)}</th><th>${esc(T().hoeveelheid)}</th></tr></thead>
-                    <tbody>${r.ingredients.map(i => `<tr><td>${esc(i[0])}</td><td>${esc(i[1])}${i[2] ? " " + esc(i[2]) : ""}</td></tr>`).join("")}</tbody></table>
+                    <tbody>${ingredientRijen(r)}</tbody></table>
                     ${r.alt ? `<div class="rc-kader rc-groen"><b>${esc(T().gezond)}</b><ul>${r.alt.map(a => `<li>${esc(a)}</li>`).join("")}</ul></div>` : ""}
                 </section>
                 <section><h3>${esc(T().bereiding)}</h3>
@@ -384,6 +407,18 @@
         zetOpLijstKnop();
         if (wasDicht && !opnieuw) stapIn("recept");
         if (!zonderScroll || !opnieuw) window.scrollTo(0, 0);
+    }
+
+    // Foto groot tonen. Een eenvoudige laag over de pagina; tikken sluit hem weer.
+    function toonBeeld(bron) {
+        const laag = document.createElement("div");
+        laag.className = "rc-beeld-groot";
+        laag.innerHTML = `<img src="${esc(bron)}" alt=""><button type="button" aria-label="${esc(T().sluiten)}">&times;</button>`;
+        const sluit = () => { laag.remove(); document.removeEventListener("keydown", opToets); };
+        const opToets = (e) => { if (e.key === "Escape") sluit(); };
+        laag.addEventListener("click", sluit);
+        document.addEventListener("keydown", opToets);
+        document.body.appendChild(laag);
     }
 
     let scrollLijst = 0;

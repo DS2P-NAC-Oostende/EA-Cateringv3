@@ -244,3 +244,51 @@ details[open].rc-paneel summary::after { transform: rotate(-135deg); }
 @media (max-width: 345px) {
     .weergave-btn { padding: 0 .4rem; font-size: .76rem; }
 }
+
+/* ---------- Foto's uit het bronboek ---------- */
+/* Een strook onder de receptkop. Horizontaal schuiven op de telefoon, zodat
+   een recept met zes foto's niet het halve scherm inneemt. */
+.rc-beeld {
+    display: flex; gap: .5rem; overflow-x: auto; margin: .9rem 0 0;
+    padding-bottom: .35rem; scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+}
+.rc-beeld::-webkit-scrollbar { height: 5px; }
+.rc-beeld::-webkit-scrollbar-thumb { background: rgba(11,21,48,.22); border-radius: 3px; }
+.rc-beeld-knop {
+    flex: 0 0 auto; padding: 0; border: 1px solid var(--lijn); background: #fff;
+    border-radius: 10px; overflow: hidden; cursor: zoom-in; scroll-snap-align: start;
+    line-height: 0;
+}
+.rc-beeld-knop:focus-visible { outline: 3px solid var(--goud); outline-offset: 2px; }
+.rc-beeld-knop img { height: 7.5rem; width: auto; max-width: 13rem; object-fit: cover; display: block; }
+@media (max-width: 400px) { .rc-beeld-knop img { height: 6.25rem; max-width: 11rem; } }
+
+.rc-beeld-groot {
+    position: fixed; inset: 0; z-index: 90; display: flex;
+    align-items: center; justify-content: center; padding: 1rem;
+    background: rgba(8,14,32,.9); cursor: zoom-out;
+}
+.rc-beeld-groot img { max-width: 100%; max-height: 100%; border-radius: 10px; }
+.rc-beeld-groot button {
+    position: absolute; top: .8rem; right: .9rem; width: 2.6rem; height: 2.6rem;
+    border-radius: 50%; border: 1px solid rgba(255,255,255,.4);
+    background: rgba(0,0,0,.45); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer;
+}
+
+/* Bij afdrukken alleen de eerste foto, klein; de rest is scherm-materiaal. */
+@media print {
+    .rc-beeld { overflow: visible; }
+    .rc-beeld-knop:not(:first-child) { display: none; }
+    .rc-beeld-knop img { height: 4.5rem; }
+    .rc-beeld-groot { display: none; }
+}
+
+/* Tussenkopje voor een deelbereiding in de ingrediëntenlijst
+   (harde wenerdeeg, cake beslag, vulling). */
+.rc-deelkop td {
+    padding-top: .9rem; font-size: .72rem; font-weight: 700;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: var(--goud-tekst); border-bottom: 1px solid var(--goud);
+}
+.rc-deelkop:first-child td { padding-top: .2rem; }
