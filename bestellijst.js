@@ -433,6 +433,8 @@
             (r.ingredients || []).forEach((rij) => {
                 const naam = String(rij[0] || "").trim();
                 if (!naam) return;
+                if (rij[4]) return; // verwijzing naar ander recept, niet dubbel tellen
+                if (/^(optioneel|variatie)/i.test(String(rij[3] || ""))) return; // keuzes en varianten niet standaard bestellen
                 const aantal = naarGetal(rij[1]);
                 const m = maat(rij[2]);
 

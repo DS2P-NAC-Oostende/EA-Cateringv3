@@ -122,7 +122,8 @@
 
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const plat = s => String(s).toLocaleLowerCase("nl").normalize("NFD").replace(/[̀-ͯ]/g, "");
-    const isKop = s => /^Bereidingswijze \d/.test(s);
+    const isKop = s => /^(Bereidingswijze \d|## )/.test(s);
+    const kopTekst = s => String(s).replace(/^## /, "");
 
     // ---------- Toestand ----------
     let recepten = null, boeken = [], aan = new Set();
@@ -215,6 +216,7 @@
         $("rcMeer").onclick = () => { limiet += PER_KEER; tekenResultaten(); };
         $("rcLijst").onclick = e => { const k = e.target.closest(".rc-kaart"); if (k) { scrollLijst = window.scrollY; toonRecept(k.dataset.id); } };
         $("rcRecept").onclick = e => {
+            const lk = e.target.closest("[data-recept]"); if (lk) { e.preventDefault(); return toonRecept(lk.dataset.recept); }
             const b = e.target.closest("[data-beeld]"); if (b) return toonBeeld(b.dataset.beeld);
             const v = e.target.closest("[data-video]"); if (v) return speel(v.dataset.video);
             if (e.target.closest("#rcTerug")) return terugStap("recept");
@@ -359,7 +361,8 @@
                 nu = deel;
                 if (deel) kop = `<tr class="rc-deelkop"><td colspan="2">${esc(deel.charAt(0).toUpperCase() + deel.slice(1))}</td></tr>`;
             }
-            return kop + `<tr><td>${esc(i[0])}</td><td>${esc(i[1])}${i[2] ? " " + esc(i[2]) : ""}</td></tr>`;
+            const naamCel = i[4] ? `<a href="#" class="rc-link" data-recept="${esc(i[4])}">${esc(i[0])}</a>` : esc(i[0]);
+            return kop + `<tr><td>${naamCel}</td><td>${esc(i[1])}${i[2] ? " " + esc(i[2]) : ""}</td></tr>`;
         }).join("");
     }
 
@@ -369,7 +372,7 @@
         const perStap = {};
         (r.videos || []).forEach(([v, s]) => { (perStap[s] = perStap[s] || []).push(v); });
         const knop = (v, klasse, extra) => `<button type="button" class="${klasse}" data-video="${esc(v)}">${esc(videoTitel(v))}${extra || ""}</button>`;
-        const stappen = r.steps.map((s, i) => `<li${isKop(s) ? ' class="rc-tussenkop"' : ""}>${esc(s)}${perStap[i] ? "<br>" + perStap[i].map(v => knop(v, "rc-stapvideo")).join("") : ""}</li>`).join("");
+        const stappen = r.steps.map((s, i) => `<li${isKop(s) ? ' class="rc-tussenkop"' : ""}>${esc(kopTekst(s))}${perStap[i] ? "<br>" + perStap[i].map(v => knop(v, "rc-stapvideo")).join("") : ""}</li>`).join("");
         const feiten = [`<span class="rc-feit"><b>${esc(T().receptuur)}:</b> ${esc(r.servings === "Volgens bronrecept" ? T().volgensBron : r.servings)}</span>`];
         if (r.time && r.time !== "Niet vermeld") feiten.push(`<span class="rc-feit"><b>${esc(T().tijd)}:</b> ${esc(r.time)}</span>`);
         feiten.push(`<span class="rc-feit"><b>${esc(T().bron)}:</b> ${esc(r.book)}, ${esc(T().pagina)} ${r.page}</span>`);
