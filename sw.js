@@ -28,7 +28,7 @@ const BESTANDEN = [
     "./recepten-data.js", "./videos.js",
     "./bestellijst.css", "./bestellijst.js", "./producten.js", "./bestellijst.html",
     "./omrekenen.css", "./omrekenen.js", "./watertemperatuur.js", "./thema.css", "./thema.js",
-    "./tools.css", "./tools.js",
+    "./tools.css", "./tools.js", "./bakkerijplanner.html", "./bakkerijplanner.js",
     "./nac-logo.png", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
     "./qr.html", "./qrcode.js",
     "./manifest.json", "./versie.json"
