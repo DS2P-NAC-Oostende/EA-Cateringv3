@@ -1,0 +1,58 @@
+/* =============================================================
+   Kerstthema - TIJDELIJK (tot ca. 6 januari)
+   -------------------------------------------------------------
+   LEERMODUS - hoe werkt dit?
+   Dit bestand overschrijft alleen kleuren. Het wordt als laatste
+   geladen (zie index.html). Na 6 januari: de regel
+   <link rel="stylesheet" href="kerst.css"> uit index.html halen
+   en kerst.css verwijderen. Dan is de app weer gewoon navy.
+   ============================================================= */
+:root {
+    --navy-950: #0b2a1c;      /* kopbalk en diepste vlak: donkergroen */
+    --navy-900: #123d29;
+    --navy-800: #1d5a3c;
+    --navy-700: #2b7050;
+    --goud: #d4af37;          /* goud blijft: kerstgoud */
+    --goud-licht: #efd57a;
+    --goud-tekst: #7a5c12;
+    --papier: #fbf7f1;        /* warm wit, als sneeuw */
+    --lijn: #ecdcc8;
+    --schaduw-kerst: 0 0 0 1px rgba(200,30,40,.18);
+}
+
+/* Een rode band onder de kopbalk, met het goud erop */
+header, .kop, .merk, .app-kop {
+    border-bottom: 4px solid var(--goud) !important;
+    box-shadow: inset 0 -8px 0 0 #b3261e;
+}
+
+/* Knoppen en accenten krijgen een rode toon */
+button.actief, .actief, [aria-selected="true"] {
+    box-shadow: inset 0 -3px 0 0 #b3261e;
+}
+a, .rc-link { color: #9a1b22; }
+.rc-link:hover { color: #b3261e; }
+
+/* Sneeuw (zie kerst.js) */
+.kerst-sneeuw {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;   /* vangt geen klikken */
+    z-index: 0;
+}
+.kerst-sneeuw span {
+    position: absolute;
+    top: -12px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 4px rgba(255,255,255,.7);
+    animation-name: kerst-val;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+@keyframes kerst-val {
+    0%   { transform: translate(0, -12px); }
+    50%  { transform: translate(var(--zwaai, 20px), 50vh); }
+    100% { transform: translate(0, 105vh); }
+}
