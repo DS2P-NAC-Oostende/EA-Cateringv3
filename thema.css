@@ -82,3 +82,29 @@ a, .rc-link { color: #9a1b22; }
 
 /* Het logo in de voettekst zit iets lager, onder de slinger */
 .footer-logo { margin-top: 30px; }
+
+/* ===== Sneeuw (door thema.js aangemaakt) =====
+   Zonder deze regels blijven de vlokjes onzichtbaar: thema.js maakt ze wel,
+   maar deze stijl bepaalt waar ze staan en hoe ze vallen. */
+.kerst-sneeuw {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;   /* vangt geen klikken */
+    z-index: 0;
+}
+.kerst-sneeuw span {
+    position: absolute;
+    top: -12px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 4px rgba(255,255,255,.7);
+    animation-name: kerst-val;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+@keyframes kerst-val {
+    0%   { transform: translate(0, -12px); }
+    50%  { transform: translate(var(--zwaai, 20px), 50vh); }
+    100% { transform: translate(0, 105vh); }
+}
