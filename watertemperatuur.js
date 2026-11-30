@@ -8,7 +8,7 @@
 //
 //   TW = 2 x TD - 2 x W - TB
 //   TW = watertemperatuur, TD = gewenste deegtemperatuur,
-//   W  = wrijvingstemperatuur (opwarming door het draaien, standaard 8 °C),
+//   W  = wrijvingstemperatuur (opwarming door het draaien, vast 8 °C),
 //   TB = bloemtemperatuur.
 //
 // Voorbeeld uit het boek: deeg 25 °C, bloem 20 °C, wrijving 8 °C
@@ -22,21 +22,21 @@
     const OPSLAG = "eac-v3-wt-";
     const TEKST = {
         nl: { label: "Watertemperatuur", titel: "Watertemperatuur deeg", sluit: "Sluiten",
-              deeg: "Gewenste deegtemperatuur (°C)", bloem: "Bloemtemperatuur (°C)", wrijving: "Wrijvingstemperatuur (°C)",
+              deeg: "Gewenste deegtemperatuur (°C)", bloem: "Bloemtemperatuur (°C)",
               uitkomst: "Water moet zijn", formule: "Formule: TW = 2 × TD − 2 × W − TB",
               noot: "De wrijvingstemperatuur is de opwarming door het draaien van het deeg; het boek rekent met 8 °C. Meet de bloemtemperatuur vlak voor het kneden.",
               vul: "Vul alle drie de temperaturen in.",
               ijs: "Onder 0 °C kan niet: gebruik ijswater of ijs en/of een koudere bloem.",
               koud: "Erg koud water: gebruik ijswater of ijs.", heet: "Boven 40 °C doodt het water de gist: gebruik koeler water." },
         fr: { label: "Température de l'eau", titel: "Température de l'eau", sluit: "Fermer",
-              deeg: "Température de pâte souhaitée (°C)", bloem: "Température de la farine (°C)", wrijving: "Température de friction (°C)",
+              deeg: "Température de pâte souhaitée (°C)", bloem: "Température de la farine (°C)",
               uitkomst: "L'eau doit être à", formule: "Formule : TE = 2 × TP − 2 × F − TF",
               noot: "La température de friction est l'échauffement dû au pétrissage ; le livre compte 8 °C. Mesurez la farine juste avant de pétrir.",
               vul: "Indiquez les trois températures.",
               ijs: "Sous 0 °C impossible : utilisez de l'eau glacée ou de la glace, ou une farine plus froide.",
               koud: "Eau très froide : utilisez de l'eau glacée ou de la glace.", heet: "Au-dessus de 40 °C l'eau tue la levure : utilisez de l'eau plus fraîche." },
         en: { label: "Water temperature", titel: "Dough water temperature", sluit: "Close",
-              deeg: "Desired dough temperature (°C)", bloem: "Flour temperature (°C)", wrijving: "Friction temperature (°C)",
+              deeg: "Desired dough temperature (°C)", bloem: "Flour temperature (°C)",
               uitkomst: "Water should be", formule: "Formula: TW = 2 × TD − 2 × F − TF",
               noot: "Friction temperature is the warming caused by mixing; the book uses 8 °C. Measure the flour just before mixing.",
               vul: "Enter all three temperatures.",
@@ -46,6 +46,7 @@
     const taalNu = () => { let t = "nl"; try { t = localStorage.getItem("nac-lang") || "nl"; } catch (e) {} return TEKST[t] ? t : "nl"; };
     const T = () => TEKST[taalNu()];
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const WRIJVING = 8;   // vaste waarde uit het bakkerijboek
     const getalUit = (id) => parseFloat(String(document.getElementById(id).value).replace(/\s/g, "").replace(",", "."));
 
     const overlay = document.createElement("div");
@@ -64,8 +65,6 @@
             <input class="om-getal" id="wtDeeg" type="text" inputmode="decimal" autocomplete="off" value="25">
             <label class="om-label" for="wtBloem" id="wtLabBloem"></label>
             <input class="om-getal" id="wtBloem" type="text" inputmode="decimal" autocomplete="off" value="20">
-            <label class="om-label" for="wtWrijving" id="wtLabWrijving"></label>
-            <input class="om-getal" id="wtWrijving" type="text" inputmode="decimal" autocomplete="off" value="8">
             <div class="om-uitkomst" id="wtUit"></div>
             <div class="om-noot" id="wtNoot"></div>
         </div>
@@ -75,7 +74,7 @@
 
     function reken() {
         const t = T();
-        const td = getalUit("wtDeeg"), tb = getalUit("wtBloem"), w = getalUit("wtWrijving");
+        const td = getalUit("wtDeeg"), tb = getalUit("wtBloem"), w = WRIJVING;
         if (![td, tb, w].every(isFinite)) { $("wtUit").innerHTML = `<p class="om-vraag">${esc(t.vul)}</p>`; return; }
         const tw = 2 * td - 2 * w - tb;
         const r = Math.round(tw * 10) / 10;
@@ -85,7 +84,6 @@
             `<div class="om-regel om-hoofd"><span class="om-regel-naam">${esc(t.uitkomst)}</span><span class="om-regel-waarde">${tekst} °C</span></div>` +
             `<div class="om-regel"><span class="om-regel-naam">${esc(t.formule)}</span><span class="om-regel-waarde"></span></div>` +
             (waarsch ? `<p class="om-vraag">${esc(waarsch)}</p>` : "");
-        try { localStorage.setItem(OPSLAG + "w", $("wtWrijving").value); } catch (e) {}
     }
     function zetTeksten() {
         const t = T();
@@ -93,7 +91,6 @@
         $("wtSluit").setAttribute("aria-label", t.sluit);
         $("wtLabDeeg").textContent = t.deeg;
         $("wtLabBloem").textContent = t.bloem;
-        $("wtLabWrijving").textContent = t.wrijving;
         $("wtNoot").textContent = t.noot;
         reken();
     }
@@ -113,9 +110,8 @@
     $("wtSluit").addEventListener("click", sluit);
     overlay.addEventListener("click", (e) => { if (e.target === overlay) sluit(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && open) sluit(); });
-    ["wtDeeg", "wtBloem", "wtWrijving"].forEach((id) => { $(id).addEventListener("input", reken); $(id).addEventListener("change", reken); });
+    ["wtDeeg", "wtBloem"].forEach((id) => { $(id).addEventListener("input", reken); $(id).addEventListener("change", reken); });
     document.querySelectorAll(".lang-btn").forEach((b) => b.addEventListener("click", () => setTimeout(() => { if (open) zetTeksten(); }, 0)));
-    try { const w = localStorage.getItem(OPSLAG + "w"); if (w) $("wtWrijving").value = w; } catch (e) {}
 
     if (window.TOOLS && typeof window.TOOLS.voegToe === "function") {
         window.TOOLS.voegToe({
