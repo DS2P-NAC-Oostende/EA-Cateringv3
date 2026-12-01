@@ -61,6 +61,8 @@ Nieuw bestand in de hoofdmap? Zet het hier bij. De robot Controle waarschuwt als
 - `omrekenen.js`, `omrekenen.css`: het omrekenpaneel (maten, temperatuur, porties)
 - `producten.js`: productnamen voor de bestellijst (verschillende schrijfwijzen worden als één product gezien)
 - `bestellijst.html`, `bestellijst.js`, `bestellijst.css`: de bestellijstgenerator als losse pagina
+- `servetvouwen.html`: de servetvouwbibliotheek (elf vouwen, NL/FR/EN, zoeken, favorieten, werkt ook offline); `servetvouwen.js` zet een regel in het tools-menu
+- `servetvouwen-data.js`: de vouwen zelf. Een vouw toevoegen is één blok kopiëren en de teksten invullen (uitleg staat bovenaan het bestand)
 - `bakkerijplanner.html`: de bakkerijplanner als losse pagina (werkt ook offline); `bakkerijplanner.js` zet een regel in het tools-menu die naar die pagina gaat
 - `watertemperatuur.js`: rekent uit hoe warm het water voor het deeg moet zijn
 - `tools.js`, `tools.css`: het tools-menu in de tabbladenbalk
