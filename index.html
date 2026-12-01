@@ -19,7 +19,7 @@
     <!-- Thema (kleuren): thema.css wisselen per seizoen, zie THEMA-map -->
     <link rel="stylesheet" href="thema.css">
     <!-- Welke versie deze pagina is. De robot Versie vult dit. -->
-    <meta name="versie" content="2026-12-01-1038-bd2f1e8">
+    <meta name="versie" content="2026-11-30-1432-794e600">
     <meta name="theme-color" content="#0b1530">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="EA Catering">
@@ -156,7 +156,7 @@
         // op een oudere kopie; dat moet zichtbaar zijn, anders lijkt het of de
         // app niet bijwerkt terwijl er alleen geen verbinding met Google was.
         const L = window.EAC_LIJST;
-        if (L && L.bron !== "sheet") {
+        if (L && L.bron !== "sheet" && L.bron !== "bezig") {   // bezig = Sheet wordt op de achtergrond opgehaald
             let melding = "videolijst uit noodkopie";
             if (L.bron === "bewaard" && L.tijd) {
                 const d = new Date(L.tijd);
@@ -168,6 +168,7 @@
     }
     // data.js meldt zich als de lijst klaar is; dan pas weten we waar hij vandaan kwam.
     document.addEventListener("eac-klaar", () => toonVersie(null));
+    document.addEventListener("eac-lijst", () => toonVersie(null));   // achtergrond-ophaling klaar
 
     // ---------- Berichtje na het bijwerken ----------
     function meldBijgewerkt() {

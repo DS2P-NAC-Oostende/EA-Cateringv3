@@ -105,21 +105,46 @@
         });
     }
 
+    // Sheet ophalen en omzetten; gooit een fout als het niet lukt.
+    async function haalLijst() {
+        const [cat, vid] = await Promise.all([haalTwee(BRON.categorieen), haalTwee(BRON.videos)]);
+        const lijst = bouwLijsten(leesCsv(cat), leesCsv(vid));
+        lijst.tijd = Date.now();
+        try { localStorage.setItem(CACHE_SLEUTEL, JSON.stringify(lijst)); } catch (e) {}
+        return lijst;
+    }
+    const vingerafdruk = l => JSON.stringify([l.categorieen, l.videos]);
+
     async function start() {
         let lijst = null;
         let bron = "terugval";
-        if (BRON.videos && BRON.categorieen) {
-            try {
-                const [cat, vid] = await Promise.all([haalTwee(BRON.categorieen), haalTwee(BRON.videos)]);
-                lijst = bouwLijsten(leesCsv(cat), leesCsv(vid));
-                lijst.tijd = Date.now();
-                bron = "sheet";
-                try { localStorage.setItem(CACHE_SLEUTEL, JSON.stringify(lijst)); } catch (e) {}
-            } catch (e) {
-                console.warn("Google Sheet niet bereikbaar, laatst bewaarde lijst wordt gebruikt.", e);
-                try { lijst = JSON.parse(localStorage.getItem(CACHE_SLEUTEL)); } catch (e2) { lijst = null; }
-                if (lijst) bron = "bewaard";
-            }
+        let bewaard = null;
+        try { bewaard = JSON.parse(localStorage.getItem(CACHE_SLEUTEL)); } catch (e) { bewaard = null; }
+
+        if (BRON.videos && BRON.categorieen && bewaard && bewaard.videos && bewaard.videos.length) {
+            // SNEL STARTEN: de app opent meteen met de lijst van de vorige keer.
+            // De Sheet wordt op de achtergrond opgehaald. Is die anders, dan
+            // worden menu en kaarten bijgewerkt zonder dat je iets merkt.
+            // Vooral op een iPhone duurt het ophalen bij Google soms lang.
+            lijst = bewaard;
+            bron = "bezig";
+            haalLijst().then((nieuw) => {
+                window.EAC_LIJST = { bron: "sheet", tijd: nieuw.tijd };
+                if (vingerafdruk(nieuw) !== vingerafdruk(bewaard)) {
+                    window.categorieen = nieuw.categorieen;
+                    window.videos = nieuw.videos;
+                    try { if (typeof bouwMenu === "function") bouwMenu(); if (typeof toonVideos === "function") toonVideos(); } catch (e) {}
+                }
+                document.dispatchEvent(new Event("eac-lijst"));
+            }).catch((e) => {
+                console.warn("Google Sheet niet bereikbaar, laatst bewaarde lijst blijft staan.", e);
+                window.EAC_LIJST = { bron: "bewaard", tijd: bewaard.tijd || null };
+                document.dispatchEvent(new Event("eac-lijst"));
+            });
+        } else if (BRON.videos && BRON.categorieen) {
+            // Eerste keer op dit toestel (nog niets bewaard): wachten op de Sheet.
+            try { lijst = await haalLijst(); bron = "sheet"; }
+            catch (e) { console.warn("Google Sheet niet bereikbaar.", e); lijst = null; }
         }
         // Waar de lijst vandaan komt, zodat de voettekst het kan laten zien.
         window.EAC_LIJST = { bron: lijst ? bron : "terugval", tijd: (lijst && lijst.tijd) || null };
