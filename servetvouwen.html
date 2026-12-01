@@ -15,29 +15,29 @@
     <style>
         /* ---------- Alleen voor servetvouwen (voorvoegsel sv-) ---------- */
 
-        /* Tekeningen */
-        .sv-stof { fill: #fff; stroke: var(--navy-900); stroke-width: 2; stroke-linejoin: round; }
-        .sv-mooi { fill: #ead9b0; stroke: var(--navy-900); stroke-width: 2; stroke-linejoin: round; }
-        .sv-blad { fill: #c9b27a; stroke: var(--navy-900); stroke-width: 2; stroke-linejoin: round; }
-        .sv-lijn { stroke: #a8821f; stroke-width: 2.4; stroke-dasharray: 7 5; stroke-linecap: round; }
-        .sv-lijn-vast { fill: none; stroke: var(--navy-800); stroke-width: 1.4; opacity: .55; }
-        .sv-pijl { fill: none; stroke: var(--navy-900); stroke-width: 2.6; stroke-linecap: round; marker-end: url(#sv-pijlpunt); }
+        /* Tekeningen: stappen */
+        .sv-teken { width: 100%; height: 100%; display: block; }
+        .sv-rand { stroke: var(--navy-900); stroke-width: 2; stroke-linejoin: round; }
+        .sv-rand-dun { stroke: var(--navy-900); stroke-width: 1.2; stroke-linejoin: round; }
+        .sv-rand-zacht { stroke: #c9c2b0; stroke-width: 1.5; }
+        .sv-bord-lijn { stroke: #e2dccd; stroke-width: 2; }
+        .sv-plooi { fill: none; stroke: var(--navy-800); stroke-width: 1.3; opacity: .35; stroke-linecap: round; }
+        .sv-tanden { stroke: #8a93a6; stroke-width: 2.2; stroke-linecap: round; }
+        .sv-glasrand { fill: none; stroke: #6d7f99; stroke-width: 1.8; stroke-linejoin: round; }
+        .sv-glasrand[fill] { }
+        .sv-roos-lijn { fill: none; stroke: #9c7a3c; stroke-width: 1.6; opacity: .75; }
+        .sv-lijn { fill: none; stroke: #a8821f; stroke-width: 2.4; stroke-dasharray: 7 5; stroke-linecap: round; }
+        .sv-pijl { fill: none; stroke: var(--navy-900); stroke-width: 3; stroke-linecap: round; marker-end: url(#sv-pijlpunt); }
+        .sv-doel { fill: rgba(197,160,89,.10); stroke: var(--goud); stroke-width: 2; stroke-dasharray: 4 4; }
+        .sv-doel-vlak { fill: none; stroke: #b9b2a2; stroke-width: 1.5; stroke-dasharray: 3 4; }
         .sv-zigzag { fill: none; stroke: var(--goud); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-        .sv-maat { stroke: var(--tekst-zacht); stroke-width: 2; stroke-dasharray: 2 4; }
-        .sv-laag { stroke: var(--navy-800); stroke-width: 1.5; opacity: .6; }
-        .sv-rol { fill: #ead9b0; stroke: var(--navy-900); stroke-width: 2; }
-        .sv-ring { fill: none; stroke: var(--goud); stroke-width: 5; }
-        .sv-ring-doel { stroke-dasharray: 5 5; opacity: .55; }
-        .sv-ring-vlak { fill: var(--goud); stroke: var(--navy-900); stroke-width: 1.5; }
-        .sv-bestek rect, .sv-bestek-vlak { fill: #9aa3b5; stroke: var(--navy-900); stroke-width: 1.2; }
-        .sv-tand { stroke: var(--navy-900); stroke-width: 1.6; stroke-linecap: round; }
-        .sv-bord { fill: #fff; stroke: #c9c2b0; stroke-width: 2; }
-        .sv-bord-in { fill: none; stroke: #e2dccd; stroke-width: 2; }
-        .sv-glas { fill: rgba(190, 210, 230, .35); stroke: var(--navy-800); stroke-width: 2; stroke-linejoin: round; }
+        .sv-maat { fill: none; stroke: var(--tekst-zacht); stroke-width: 2; stroke-dasharray: 2 4; }
+        .sv-laag { fill: #f4f1ea; stroke: var(--navy-800); stroke-width: 1.4; stroke-linejoin: round; }
         .sv-om circle { fill: var(--navy-900); }
         .sv-om path { fill: none; stroke: var(--goud); stroke-width: 2.6; stroke-linecap: round; marker-end: url(#sv-pijlpunt-goud); }
-        .sv-nr circle { fill: var(--goud); }
-        .sv-nr text { font: 700 11px var(--tekst-font); fill: var(--navy-950); text-anchor: middle; }
+        .sv-nr circle { fill: var(--navy-900); }
+        .sv-nr text { font: 700 11px var(--tekst-font); fill: var(--goud); text-anchor: middle; }
+        .sv-mooi { fill: #ead9b0; stroke: var(--navy-900); stroke-width: 2; }
 
         /* Tabbladenbalk: terugknop links */
         .sv-terug { text-decoration: none; }
@@ -110,6 +110,68 @@
         .sv-chips { display: flex; flex-wrap: wrap; gap: .45rem; }
         .sv-chip { font-size: .8rem; font-weight: 600; padding: .3rem .75rem; border-radius: 999px; border: 1px solid rgba(197,160,89,.5); color: #e9dcbb; }
 
+
+        /* Stapkaarten: tekening is een knop (tik = opnieuw afspelen) */
+        .sv-stap-beeld { display: block; width: 100%; border: 0; cursor: pointer; font: inherit; }
+        .sv-stap-tekst h4 { font-size: 1.05rem; }
+        .sv-stappen-balk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; margin-bottom: 1rem; }
+        .sv-stappen-balk .sv-stappen-kop { margin-bottom: 0; }
+        .sv-stappen-balk .sv-legenda { margin-top: 0; }
+
+        /* Hero-knoppen in detail */
+        .sv-hero-knoppen { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+        .sv-start {
+            display: inline-flex; align-items: center; gap: .75rem; cursor: pointer; text-align: left;
+            min-height: 3.4rem; padding: .45rem 1.3rem .45rem .5rem; border-radius: 999px; border: 0;
+            background: var(--goud); color: var(--navy-950); font: inherit;
+            box-shadow: 0 8px 24px rgba(0,0,0,.28);
+        }
+        .sv-start svg { width: 2.4rem; height: 2.4rem; padding: .5rem; border-radius: 50%; background: var(--navy-950); color: var(--goud); flex: none; }
+        .sv-start b { display: block; font-size: 1rem; }
+        .sv-start small { display: block; font-size: .78rem; opacity: .8; }
+        .sv-start:hover { background: var(--goud-licht); }
+        .sv-chip-knop {
+            display: inline-flex; align-items: center; gap: .35rem; min-height: 2.4rem; padding: 0 1rem; cursor: pointer;
+            border-radius: 999px; border: 1px solid rgba(197,160,89,.55); background: transparent; color: #e9dcbb;
+            font: inherit; font-size: .85rem; font-weight: 600; text-decoration: none;
+        }
+        .sv-chip-knop:hover { border-color: var(--goud); color: #fff; }
+        .sv-chip-knop[aria-pressed="true"] { background: rgba(197,160,89,.18); }
+
+        /* Vouwmodus */
+        body.sv-modus-open { overflow: hidden; }
+        .sv-modus {
+            position: fixed; inset: 0; z-index: 200; overflow-y: auto;
+            background: radial-gradient(120% 80% at 50% 0%, var(--navy-800), var(--navy-950) 70%);
+            color: #fff; padding: max(.75rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+        }
+        .sv-m-binnen { max-width: 760px; min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: .9rem; }
+        .sv-m-kop { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+        .sv-m-vouw { font-family: var(--kop-font); font-size: 1.25rem; font-weight: 600; line-height: 1.2; }
+        .sv-m-teller { color: var(--goud); font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+        .sv-m-sluit {
+            flex: none; width: 2.9rem; height: 2.9rem; display: grid; place-items: center; cursor: pointer;
+            border-radius: 50%; border: 1px solid rgba(197,160,89,.6); background: rgba(255,255,255,.08); color: #fff;
+        }
+        .sv-m-sluit svg { width: 1.2rem; height: 1.2rem; }
+        .sv-m-voortgang { display: flex; gap: .35rem; }
+        .sv-m-voortgang button { flex: 1; height: .4rem; border: 0; border-radius: 999px; background: rgba(255,255,255,.18); cursor: pointer; padding: 0; }
+        .sv-m-voortgang button.klaar { background: rgba(197,160,89,.6); }
+        .sv-m-voortgang button.nu { background: var(--goud); }
+        .sv-m-beeld {
+            display: block; width: 100%; border: 0; cursor: pointer; padding: .75rem;
+            background: var(--papier); border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(197,160,89,.35);
+        }
+        .sv-m-beeld svg { width: 100%; height: auto; max-height: 52vh; display: block; margin: 0 auto; }
+        .sv-m-tekst h2 { font-family: var(--kop-font); font-size: clamp(1.35rem, 4.5vw, 1.8rem); font-weight: 600; line-height: 1.2; margin-bottom: .45rem; display: flex; align-items: center; gap: .6rem; }
+        .sv-m-nr { flex: none; width: 2.1rem; height: 2.1rem; border-radius: 50%; display: grid; place-items: center; background: var(--goud); color: var(--navy-950); font-family: var(--tekst-font); font-size: 1rem; font-weight: 700; }
+        .sv-m-tekst p { font-size: clamp(1.02rem, 3.4vw, 1.15rem); line-height: 1.55; color: #dfe6ef; }
+        .sv-m-tekst .sv-tip { color: var(--tekst); }
+        .sv-m-nav { margin-top: auto; display: grid; grid-template-columns: 1fr 1.4fr; gap: .75rem; padding-top: .5rem; }
+        .sv-m-nav .sv-knop { justify-content: center; min-height: 3.3rem; font-size: 1rem; }
+        .sv-m-nav .sv-knop:disabled { opacity: .4; cursor: default; }
+        .sv-m-nav .sv-hoofd { background: var(--goud); border-color: var(--goud); color: var(--navy-950); }
+
         @media (max-width: 760px) {
             .sv-intro { grid-template-columns: 1fr; padding: 1rem; }
             .sv-feit b { min-width: 5.5rem; }
@@ -122,15 +184,24 @@
 </head>
 <body>
 
-<!-- Pijlpunten voor de tekeningen (één keer voor de hele pagina) -->
+<!-- Gedeelde onderdelen voor alle tekeningen (pijlpunten, kleurverlopen, schaduw) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-        <marker id="sv-pijlpunt" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
+        <marker id="sv-pijlpunt" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10 Z" fill="#0f1c3f"/>
         </marker>
         <marker id="sv-pijlpunt-goud" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10 Z" fill="#c5a059"/>
         </marker>
+        <linearGradient id="sv-g-stof" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ece6da"/></linearGradient>
+        <linearGradient id="sv-g-stof2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9e2d4"/><stop offset="1" stop-color="#d4cbb9"/></linearGradient>
+        <linearGradient id="sv-g-rol" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ddd5c5"/><stop offset=".45" stop-color="#ffffff"/><stop offset="1" stop-color="#d6cdbb"/></linearGradient>
+        <linearGradient id="sv-g-goud" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecd49a"/><stop offset=".5" stop-color="#c5a059"/><stop offset="1" stop-color="#9c7a3c"/></linearGradient>
+        <linearGradient id="sv-g-metaal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8bfcc"/><stop offset=".5" stop-color="#eef1f5"/><stop offset="1" stop-color="#9099ab"/></linearGradient>
+        <linearGradient id="sv-g-glas" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(200,220,240,.55)"/><stop offset=".5" stop-color="rgba(235,244,252,.25)"/><stop offset="1" stop-color="rgba(170,195,220,.5)"/></linearGradient>
+        <radialGradient id="sv-g-bord" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ebe6dc"/></radialGradient>
+        <radialGradient id="sv-g-roos" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#efe6d2"/><stop offset="1" stop-color="#dccfb3"/></radialGradient>
+        <filter id="sv-zacht" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter>
     </defs>
 </svg>
 
@@ -159,6 +230,11 @@
 
 <main class="container" id="inhoud"></main>
 
+<!-- Vouwmodus: één stap tegelijk op volledig scherm -->
+<div class="sv-modus" id="modus" role="dialog" aria-modal="true" aria-label="Vouwmodus" hidden>
+    <div class="sv-m-binnen" id="modusInhoud"></div>
+</div>
+
 <footer>
     <img class="footer-logo" src="nac-logo.png" alt="">
     <p>Navy Academy Oostende · EA Catering</p>
@@ -171,8 +247,9 @@
 // -------------------------------------------------------------
 // Twee weergaven op één pagina:
 //   - overzicht: alle vouwen als kaarten (zoeken, filter, favorieten)
-//   - detail:    één vouw met alle stappen onder elkaar (adres #id)
-// De vouwen zelf staan in servetvouwen-data.js.
+//   - detail:    één vouw met alle stappen (adres #id)
+// Plus de vouwmodus: één stap tegelijk op volledig scherm, om aan tafel te gebruiken.
+// De vouwen en tekeningen staan in servetvouwen-data.js.
 // Taal: zelfde sleutel als de app (nac-lang). Favorieten: eigen sleutel met
 // het voorvoegsel van EA Catering (eac-v3-), zodat ze niets van andere apps raken.
 // =============================================================
@@ -180,9 +257,11 @@
     "use strict";
 
     const VOUWEN = window.SERVETVOUWEN || [];
+    const DUUR = window.SV_DUUR || 5;
     const TALEN = ["nl", "fr", "en"];
     const SLEUTEL_TAAL = "nac-lang";
     const SLEUTEL_FAV = "eac-v3-servet-fav";
+    const RUSTIG = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const TEKST = {
         titel:      ["Servetvouwen", "Pliage de serviettes", "Napkin folding"],
@@ -193,9 +272,9 @@
         favorieten: ["Favorieten", "Favoris", "Favourites"],
         heroSub:    ["Restaurant", "Restaurant", "Restaurant"],
         heroTitel:  ["Servetten vouwen", "Plier les serviettes", "Folding napkins"],
-        heroIntro:  ["Kies een vouw en volg de stappen. Elke stap heeft een tekening: de gestippelde lijn is waar je vouwt, de pijl laat zien welke kant op.",
-                     "Choisissez un pliage et suivez les étapes. Chaque étape a un dessin : la ligne pointillée indique où plier, la flèche dans quel sens.",
-                     "Pick a fold and follow the steps. Every step has a drawing: the dotted line shows where to fold, the arrow shows which way."],
+        heroIntro:  ["Kies een vouw en volg de stappen. Elke tekening laat de vouw voor je gebeuren: het deel dat je omvouwt klapt om en wordt goud, het gestippelde vak laat zien waar het moet landen.",
+                     "Choisissez un pliage et suivez les étapes. Chaque dessin montre le pli en mouvement : la partie à plier se rabat et devient dorée, le cadre pointillé montre où elle doit arriver.",
+                     "Pick a fold and follow the steps. Every drawing shows the fold happening: the part you fold flips over and turns gold, and the dotted outline shows where it should land."],
         zoek:       ["Zoek een vouw, bijv. kaars of bestek", "Cherchez un pliage, p. ex. bougie", "Search a fold, e.g. candle"],
         aantal:     ["{n} vouwen", "{n} pliages", "{n} folds"],
         aantal1:    ["1 vouw", "1 pliage", "1 fold"],
@@ -212,12 +291,24 @@
         stappen:    ["Stap voor stap", "Étape par étape", "Step by step"],
         lVouw:      ["vouwlijn", "ligne de pli", "fold line"],
         lPijl:      ["vouwrichting", "sens du pli", "fold direction"],
+        lDoel:      ["hier komt het te liggen", "arrive ici", "lands here"],
         lOm:        ["omdraaien", "retourner", "turn over"],
-        lMooi:      ["mooie kant", "beau côté", "good side"],
-        klaar:      ["Klaar", "Terminé", "Done"],
-        vorige:     ["Vorige vouw", "Pliage précédent", "Previous fold"],
-        volgende:   ["Volgende vouw", "Pliage suivant", "Next fold"],
-        ster:       ["Bewaar als favoriet", "Ajouter aux favoris", "Save as favourite"]
+        lGoud:      ["net omgevouwen", "vient d'être plié", "just folded"],
+        vorigeV:    ["Vorige vouw", "Pliage précédent", "Previous fold"],
+        volgendeV:  ["Volgende vouw", "Pliage suivant", "Next fold"],
+        ster:       ["Bewaar als favoriet", "Ajouter aux favoris", "Save as favourite"],
+        start:      ["Start vouwmodus", "Mode pliage", "Start folding mode"],
+        startUitleg:["Eén stap tegelijk, groot in beeld", "Une étape à la fois, en grand", "One step at a time, full screen"],
+        video:      ["Bekijk de video", "Voir la vidéo", "Watch the video"],
+        stapVan:    ["Stap {a} van {b}", "Étape {a} sur {b}", "Step {a} of {b}"],
+        vorige:     ["Vorige", "Précédent", "Previous"],
+        volgende:   ["Volgende", "Suivant", "Next"],
+        klaar:      ["Klaar!", "Terminé !", "Done!"],
+        sluiten:    ["Sluiten", "Fermer", "Close"],
+        opnieuw:    ["Speel opnieuw af", "Rejouer", "Play again"],
+        eindeTitel: ["Klaar! Zo hoort het eruit te zien", "Terminé ! Voici le résultat", "Done! This is how it should look"],
+        nogEens:    ["Nog een keer", "Encore une fois", "Once more"],
+        tikHerhaal: ["Tik op de tekening om de beweging opnieuw te zien", "Touchez le dessin pour revoir le mouvement", "Tap the drawing to replay the movement"]
     };
 
     let taal = "nl";
@@ -227,9 +318,11 @@
     let filter = "alle";
     let zoek = "";
 
-    const T = (k, n) => {
-        const r = TEKST[k][TALEN.indexOf(taal)] || TEKST[k][0];
-        return n === undefined ? r : r.replace("{n}", n);
+    const T = (k, n, m) => {
+        let r = TEKST[k][TALEN.indexOf(taal)] || TEKST[k][0];
+        if (n !== undefined) r = r.replace("{n}", n).replace("{a}", n);
+        if (m !== undefined) r = r.replace("{b}", m);
+        return r;
     };
     const tk = (o) => (o && (o[taal] || o.nl)) || "";
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -242,6 +335,67 @@
     };
     const huidigeVouw = () => VOUWEN.find((v) => "#" + v.id === location.hash) || null;
 
+    // =========================================================
+    // TEKENMACHINE: zet een stap uit de data om in een (bewegende) tekening
+    // =========================================================
+    const WIT = "#ffffff", GOUD = "#ead9b0", ACHTERKANT = "#f1ebde";
+    const kt = (a, b) => `0;${a};${b};1`;
+    const herhaal = `dur="${DUUR}s" repeatCount="indefinite"`;
+
+    function pijl(x1, y1, x2, y2, b) {
+        b = b === undefined ? 30 : b;
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1;
+        const l = Math.hypot(dx, dy) || 1;
+        return `<path class="sv-pijl" d="M${x1} ${y1} Q${(mx - dy / l * b).toFixed(1)} ${(my + dx / l * b).toFixed(1)} ${x2} ${y2}"/>`;
+    }
+
+    function flap(f) {
+        const [a, b] = f.t || [0.2, 0.55];
+        const beweeg = (attr) => RUSTIG ? "" : `<animate attributeName="${attr}" values="${f.van};${f.van};${f.naar};${f.naar}" keyTimes="${kt(a, b)}" ${herhaal}/>`;
+        if (f.vorm === "lijn") {
+            return `<polyline class="sv-zigzag" points="${RUSTIG ? f.naar : f.van}">${beweeg("points")}</polyline>`;
+        }
+        const soort = f.kleur || "vouw";
+        const midden = ((a + b) / 2).toFixed(3);
+        if (soort === "rol") {
+            return `<polygon points="${RUSTIG ? f.naar : f.van}" fill="url(#sv-g-rol)" class="sv-rand">${beweeg("points")}</polygon>`;
+        }
+        if (soort === "stof") {
+            return `<polygon points="${RUSTIG ? f.naar : f.van}" fill="${WIT}" class="sv-rand">${beweeg("points")}</polygon>`;
+        }
+        const tweede = soort === "om" ? ACHTERKANT : GOUD;
+        const kleur = RUSTIG ? "" : `<animate attributeName="fill" values="${WIT};${tweede}" keyTimes="0;${midden}" calcMode="discrete" ${herhaal}/>`;
+        return `<polygon points="${RUSTIG ? f.naar : f.van}" fill="${RUSTIG ? tweede : WIT}" class="sv-rand">${beweeg("points")}${kleur}</polygon>`;
+    }
+
+    function tekenStap(b) {
+        const delen = [];
+        delen.push(b.onder || "");
+        (b.basis || []).forEach(([soort, p]) => delen.push(`<polygon points="${p}" fill="${soort === "mooi" ? GOUD : WIT}" class="sv-rand"/>`));
+        delen.push(b.extra || "");
+        // Gestippeld doel: waar het omgevouwen deel moet komen te liggen
+        (b.flappen || []).forEach((f) => {
+            if (f.vorm === "lijn" || f.kleur === "stof" || f.kleur === "om") return;
+            delen.push(`<polygon points="${f.naar}" class="sv-doel"/>`);
+        });
+        (b.flappen || []).forEach((f) => delen.push(flap(f)));
+        let boven = b.boven || "";
+        if (RUSTIG) boven = boven.replace(/<animate(Transform)?\b[^>]*\/>/g, "");
+        delen.push(boven);
+        (b.lijnen || []).forEach(([x1, y1, x2, y2]) => delen.push(`<line class="sv-lijn" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`));
+        (b.pijlen || []).forEach((p) => delen.push(pijl.apply(null, p)));
+        (b.nrs || []).forEach(([x, y, n]) => delen.push(`<g class="sv-nr"><circle cx="${x}" cy="${y}" r="9"/><text x="${x}" y="${y + 4}">${n}</text></g>`));
+        if (b.om) delen.push(`<g class="sv-om" transform="translate(212 26)"><circle r="17"/><path d="M-9 -3 A9 9 0 0 1 8 -4"/><path d="M9 3 A9 9 0 0 1 -8 4"/></g>`);
+        return `<svg class="sv-teken" viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${delen.join("")}</svg>`;
+    }
+
+    // Laat alle animaties in een blok opnieuw beginnen (elke tekening heeft een eigen klok)
+    function herstart(blok) {
+        blok.querySelectorAll("svg.sv-teken").forEach((s) => { try { s.setCurrentTime(0); s.unpauseAnimations(); } catch (e) {} });
+    }
+
+    const stapBeeld = (v, s) => s.beeld ? tekenStap(s.beeld) : v.resultaat;
+
     // ---------- Taal ----------
     function zetTaal(t) {
         taal = t;
@@ -250,6 +404,7 @@
         document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === t));
         document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = T(el.dataset.i18n); });
         teken();
+        if (modus.open) tekenModus();
     }
     document.querySelectorAll(".lang-btn").forEach((b) => b.addEventListener("click", () => zetTaal(b.dataset.lang)));
 
@@ -323,13 +478,19 @@
 
     // ---------- Detail ----------
     function legenda() {
-        const s = (inhoud) => `<svg viewBox="0 0 30 16" aria-hidden="true">${inhoud}</svg>`;
+        const s = (inhoud) => `<svg viewBox="0 0 30 18" aria-hidden="true">${inhoud}</svg>`;
         return `<div class="sv-legenda">
-            <span>${s('<line class="sv-lijn" x1="2" y1="8" x2="28" y2="8"/>')}${T("lVouw")}</span>
-            <span>${s('<path class="sv-pijl" d="M3 12 Q15 0 24 10"/>')}${T("lPijl")}</span>
-            <span>${s('<g class="sv-om" transform="translate(15 8) scale(.42)"><circle r="17"/><path d="M-9 -3 A9 9 0 0 1 8 -4"/><path d="M9 3 A9 9 0 0 1 -8 4"/></g>')}${T("lOm")}</span>
-            <span>${s('<rect class="sv-mooi" x="6" y="2" width="18" height="12" rx="2"/>')}${T("lMooi")}</span>
+            <span>${s('<line class="sv-lijn" x1="2" y1="9" x2="28" y2="9"/>')}${T("lVouw")}</span>
+            <span>${s('<path class="sv-pijl" d="M3 14 Q15 0 24 11"/>')}${T("lPijl")}</span>
+            <span>${s('<rect class="sv-doel" x="4" y="3" width="22" height="12" rx="1"/>')}${T("lDoel")}</span>
+            <span>${s('<rect x="4" y="3" width="22" height="12" rx="1" fill="#ead9b0" class="sv-rand"/>')}${T("lGoud")}</span>
+            <span>${s('<g class="sv-om" transform="translate(15 9) scale(.45)"><circle r="17"/><path d="M-9 -3 A9 9 0 0 1 8 -4"/><path d="M9 3 A9 9 0 0 1 -8 4"/></g>')}${T("lOm")}</span>
         </div>`;
+    }
+
+    function videoKnop(v, klasse) {
+        if (!v.video) return "";
+        return `<a class="${klasse}" href="${esc(v.video)}" target="_blank" rel="noopener noreferrer">▶ ${T("video")}</a>`;
     }
 
     function tekenDetail(v) {
@@ -339,12 +500,16 @@
         const n = v.stappen.length;
 
         $("hero").innerHTML = `
-            <p class="hero-sub">${T(v.niveau)} · ${v.minuten} ${T("min")}</p>
+            <p class="hero-sub">${T(v.niveau)} · ${v.minuten} ${T("min")} · ${T("stappenN", n)}</p>
             <h2>${esc(tk(v.naam))}</h2>
             <p class="hero-intro">${esc(tk(v.kort))}</p>
-            <div class="sv-chips">
-                <span class="sv-chip">${T("stappenN", n)}</span>
-                <button type="button" class="sv-chip sv-ster-chip" id="favDetail" aria-pressed="${isFav(v.id)}" style="background:none;cursor:pointer;font:inherit;font-size:.8rem;font-weight:600">${isFav(v.id) ? "★" : "☆"} ${T("favorieten")}</button>
+            <div class="sv-hero-knoppen">
+                <button type="button" class="sv-start" id="startModus">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+                    <span><b>${T("start")}</b><small>${T("startUitleg")}</small></span>
+                </button>
+                ${videoKnop(v, "sv-chip-knop")}
+                <button type="button" class="sv-chip-knop" id="favDetail" aria-pressed="${isFav(v.id)}">${isFav(v.id) ? "★" : "☆"} ${T("favorieten")}</button>
             </div>`;
 
         $("inhoud").innerHTML = `
@@ -358,20 +523,22 @@
                         <div class="sv-feit"><b>${T("nodig")}</b><span>${esc(tk(v.benodigd))}</span></div>
                     </div>
                     <p class="sv-tip"><b>${T("tip")}:</b> ${esc(tk(v.tip))}</p>
-                    ${legenda()}
                 </div>
             </section>
 
-            <h3 class="sv-stappen-kop">${T("stappen")}</h3>
+            <div class="sv-stappen-balk">
+                <h3 class="sv-stappen-kop">${T("stappen")}</h3>
+                ${legenda()}
+            </div>
             <ol class="sv-stappen">
                 ${v.stappen.map((s, k) => `
                 <li class="sv-stap${k === n - 1 ? " sv-klaar" : ""}">
-                    <div class="sv-stap-beeld">
+                    <button type="button" class="sv-stap-beeld" data-k="${k}" title="${esc(T("tikHerhaal"))}" aria-label="${esc(T("opnieuw"))}">
                         <span class="sv-stap-nr" aria-hidden="true">${k === n - 1 ? "✓" : k + 1}</span>
-                        ${s.beeld || v.resultaat}
-                    </div>
+                        ${stapBeeld(v, s)}
+                    </button>
                     <div class="sv-stap-tekst">
-                        <h4>${k + 1}. ${esc(tk(s.titel))}</h4>
+                        <h4>${esc(tk(s.titel))}</h4>
                         <p>${esc(tk(s.tekst))}</p>
                     </div>
                 </li>`).join("")}
@@ -384,7 +551,99 @@
             </div>`;
 
         $("favDetail").addEventListener("click", () => { wisselFav(v.id); tekenDetail(v); });
+        $("startModus").addEventListener("click", () => openModus(v, 0));
+        $("inhoud").querySelectorAll(".sv-stap-beeld").forEach((b) => b.addEventListener("click", () => {
+            const st = v.stappen[Number(b.dataset.k)];
+            if (st.beeld) herstart(b); else openModus(v, Number(b.dataset.k));
+        }));
     }
+
+    // =========================================================
+    // VOUWMODUS: één stap tegelijk, groot, met vegen en pijltjestoetsen
+    // =========================================================
+    const modus = { open: false, vouw: null, stap: 0, laatsteFocus: null };
+
+    function openModus(v, k) {
+        modus.open = true; modus.vouw = v; modus.stap = k || 0;
+        modus.laatsteFocus = document.activeElement;
+        $("modus").hidden = false;
+        document.body.classList.add("sv-modus-open");
+        tekenModus();
+        $("modusSluit").focus();
+    }
+    function sluitModus() {
+        modus.open = false;
+        $("modus").hidden = true;
+        document.body.classList.remove("sv-modus-open");
+        if (modus.laatsteFocus) try { modus.laatsteFocus.focus(); } catch (e) {}
+    }
+    function gaNaar(k) {
+        const n = modus.vouw.stappen.length;
+        if (k < 0 || k > n) return;           // n = eindscherm
+        modus.stap = k;
+        tekenModus();
+    }
+
+    function tekenModus() {
+        const v = modus.vouw, n = v.stappen.length, k = modus.stap;
+        const einde = k === n;
+        const s = einde ? null : v.stappen[k];
+        const balkjes = v.stappen.map((_, j) =>
+            `<button type="button" class="${j < k ? "klaar" : j === k ? "nu" : ""}" data-k="${j}" aria-label="${T("stapVan", j + 1, n)}"></button>`).join("");
+
+        $("modusInhoud").innerHTML = `
+            <div class="sv-m-kop">
+                <div>
+                    <p class="sv-m-vouw">${esc(tk(v.naam))}</p>
+                    <p class="sv-m-teller">${einde ? T("klaar") : T("stapVan", k + 1, n)}</p>
+                </div>
+                <button type="button" class="sv-m-sluit" id="modusSluit" aria-label="${esc(T("sluiten"))}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+            <div class="sv-m-voortgang">${balkjes}</div>
+            <button type="button" class="sv-m-beeld" id="modusBeeld" aria-label="${esc(T("opnieuw"))}">
+                ${einde ? v.resultaat : stapBeeld(v, s)}
+            </button>
+            <div class="sv-m-tekst">
+                ${einde
+                    ? `<h2>${T("eindeTitel")}</h2><p class="sv-tip"><b>${T("tip")}:</b> ${esc(tk(v.tip))}</p>`
+                    : `<h2><span class="sv-m-nr">${k + 1}</span>${esc(tk(s.titel))}</h2><p>${esc(tk(s.tekst))}</p>`}
+            </div>
+            <div class="sv-m-nav">
+                <button type="button" class="sv-knop" id="modusVorige" ${k === 0 ? "disabled" : ""}>← ${T("vorige")}</button>
+                ${einde
+                    ? `<button type="button" class="sv-knop sv-hoofd" id="modusOpnieuw">↺ ${T("nogEens")}</button>`
+                    : `<button type="button" class="sv-knop sv-hoofd" id="modusVolgende">${k === n - 1 ? T("klaar") : T("volgende")} →</button>`}
+            </div>`;
+
+        $("modusSluit").onclick = sluitModus;
+        $("modusVorige").onclick = () => gaNaar(k - 1);
+        if ($("modusVolgende")) $("modusVolgende").onclick = () => gaNaar(k + 1);
+        if ($("modusOpnieuw")) $("modusOpnieuw").onclick = () => gaNaar(0);
+        $("modusBeeld").onclick = () => herstart($("modusBeeld"));
+        $("modusInhoud").querySelectorAll(".sv-m-voortgang button").forEach((b) => b.addEventListener("click", () => gaNaar(Number(b.dataset.k))));
+        herstart($("modusInhoud"));
+    }
+
+    document.addEventListener("keydown", (e) => {
+        if (!modus.open) return;
+        if (e.key === "Escape") sluitModus();
+        else if (e.key === "ArrowRight") gaNaar(modus.stap + 1);
+        else if (e.key === "ArrowLeft") gaNaar(modus.stap - 1);
+    });
+    // Vegen op de telefoon
+    (function () {
+        let x0 = null, y0 = null;
+        const el = $("modus");
+        el.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+        el.addEventListener("touchend", (e) => {
+            if (x0 === null) return;
+            const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+            if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) gaNaar(modus.stap + (dx < 0 ? 1 : -1));
+            x0 = null;
+        });
+    })();
 
     // ---------- Wisselen tussen overzicht en detail ----------
     let vorigeHash = null;
@@ -395,7 +654,7 @@
         document.title = (v ? tk(v.naam) + " | " : "") + T("titel") + " | EA Catering";
         if (location.hash !== vorigeHash) { window.scrollTo(0, 0); vorigeHash = location.hash; }
     }
-    window.addEventListener("hashchange", teken);
+    window.addEventListener("hashchange", () => { if (modus.open) sluitModus(); teken(); });
 
     zetTaal(taal);
 })();
