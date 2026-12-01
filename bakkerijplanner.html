@@ -62,7 +62,8 @@ details.set summary{cursor:pointer;font-weight:bold;color:var(--navy)}
 #dz b{display:block;font-size:17px;letter-spacing:.5px}#dz span{display:block;font-size:12px;color:#555;margin-top:4px}
 #dz.over{background:#eef4ff;border-color:var(--gold);border-style:solid}
 body.fs #dz{display:none!important}
-#pt,#pleg{display:none}
+#pt,#pleg,#prn{display:none}
+@media print{body *{visibility:hidden}#prn,#prn *{visibility:visible}#prn{display:block;position:absolute;left:0;top:0;width:100%;background:#fff;color:#000;font-size:12px}#prn .pb{page-break-after:always}#prn h3{font-size:16px;margin:0 0 4px}#prn table{border-collapse:collapse}#prn td{border-bottom:1px solid #ccc;padding:2px 6px}#prn .info{margin:0 0 6px}}
 @media print{header,.bar1,details.set,#pal,.noprint{display:none!important}
 #pt{display:block;font-size:14px;font-weight:bold;color:#000;margin:0 0 4mm}
 #pleg{display:flex;gap:4mm;flex-wrap:wrap;font-size:10px;margin-top:3mm}
@@ -191,7 +192,7 @@ function render(){
    const nx=L[j+1];if(nx&&nx.x.p.temp!==c.x.p.temp)h+=blk('x',c.b.e,c.b.e+st.wissel,'','wisseltijd')});
   h+='</div></div>'});
  const g=$('#grid'),sl=g.scrollLeft;
- let rh=34,lf=12;if(FS){const n=S.items.length+(OR?NO():0);rh=Math.max(10,Math.min(72,Math.floor((window.innerHeight-28-26-6-24)/Math.max(1,n))));lf=rh<14?7:rh<20?8:rh<26?9:rh<32?11:rh<48?12:rh<60?14:16}
+ let rh=34,lf=12;if(FS){const n=S.items.length+(OR?NO():0);rh=Math.max(10,Math.min(40,Math.floor((window.innerHeight-28-26-6-24)/Math.max(1,n))));lf=rh<14?7:rh<20?8:rh<26?9:rh<32?11:12}
  $('#dz').style.display=S.items.length?'none':'block';
  if(FS)g.style.setProperty('--lab',(window.innerWidth<700?100:150)+'px');else g.style.removeProperty('--lab');g.style.setProperty('--rh',rh+'px');g.style.setProperty('--z',z+'px');g.style.setProperty('--lf',lf+'px');g.innerHTML='<div class="rows">'+h+'</div>';g.scrollLeft=sl}
 function replan(sel){const keep=S.items.filter(i=>i.fix);const auto=S.items.filter(i=>!i.fix).map(i=>[i.key,1,i.dl||0]);S.items=keep;return suggest(auto.concat(sel),false)}
@@ -253,9 +254,23 @@ function openRecipe(rid,back){const r=D.R[rid];if(!r){modal('<h3>Geen recept</h3
  modal('<h3>'+esc(r.naam)+'</h3><div>'+esc([r.servings,r.time&&'tijd: '+r.time,r.book&&r.book+(r.page?' blz. '+r.page:'')].filter(Boolean).join(' · '))+'</div>'+(r.note?'<div><b>'+esc(r.note)+'</b></div>':'')+
  '<h4>Ingrediënten</h4><table>'+r.ing.map(i=>'<tr><td>'+esc(i[0])+'</td><td>'+esc(i[1])+'</td><td>'+esc(i[2])+'</td></tr>').join('')+'</table><h4>Bereiding</h4>'+
  r.steps.map(s=>/^##/.test(s)?'<h4>'+esc(s.replace(/^#+\s*/,''))+'</h4>':'<p>'+esc(s)+'</p>').join('')+
- '<div class="frow">'+(back?'<button id="mI">Tijd, oven en verwijderen</button>':'')+'<button class="sec" id="mC">Sluiten</button></div>');
+ '<div class="frow">'+(back?'<button id="mI">Tijd, oven en verwijderen</button>':'')+'<button id="mRi">Dit recept printen</button><button class="sec" id="mC">Sluiten</button></div>');
  if($('#mI'))$('#mI').onclick=()=>openItem(back);
+ $('#mRi').onclick=()=>printRecepten([rid]);
  $('#mC').onclick=closeM}
+// ---- Recepten printen ----
+function receptHtml(r){return '<h3>'+esc(r.naam)+'</h3><p class="info">'+esc([r.servings,r.time&&'tijd: '+r.time,r.book&&r.book+(r.page?' blz. '+r.page:'')].filter(Boolean).join(' · '))+'</p>'+(r.note?'<p><b>'+esc(r.note)+'</b></p>':'')+
+ '<table>'+r.ing.map(i=>'<tr><td>'+esc(i[0])+'</td><td>'+esc(i[1])+'</td><td>'+esc(i[2])+'</td></tr>').join('')+'</table>'+
+ r.steps.map(s=>/^##/.test(s)?'<h4>'+esc(s.replace(/^#+\s*/,''))+'</h4>':'<p>'+esc(s)+'</p>').join('')}
+function printRecepten(rids){
+ let box=document.getElementById('prn');if(!box){box=document.createElement('div');box.id='prn';document.body.appendChild(box)}
+ const delen=rids.map(rid=>D.R[rid]).filter(Boolean);
+ if(!delen.length){alert('Er staan nog geen recepten in de planning.');return}
+ box.innerHTML=delen.map(r=>'<div class="pb">'+receptHtml(r)+'</div>').join('');
+ window.print()}
+function receptenVanPlanning(){
+ const eerst={};S.items.slice().sort((a,b)=>a.start-b.start).forEach(it=>{if(eerst[it.key]===undefined)eerst[it.key]=it.start});
+ return Object.keys(eerst).sort((a,b)=>eerst[a]-eerst[b]).map(k=>D.P[k]&&D.P[k].rid).filter(rid=>rid&&D.R[rid])}
 function settingsUI(){if(!$('#setp'))return;const st=S.set,T=(id,v)=>'<input type="time" id="'+id+'" value="'+fm(v)+'">',N=(id,v)=>'<input type="number" min="0" step="5" id="'+id+'" value="'+v+'">';
  $('#setp').innerHTML='<div class="sg"><label>Ovens <select id="sNo"><option value="1"'+(NO()===1?' selected':'')+'>1 oven (één product tegelijk)</option><option value="2"'+(NO()===2?' selected':'')+'>2 ovens apart gebruiken</option></select></label><label>Werkdag van '+T('sDs',st.ds)+'</label><label>tot '+T('sDe',st.de)+'</label>'+
  st.ovens.slice(0,NO()).map((o,i)=>'<label>'+esc(o.n)+' aan om '+T('sO'+i,o.aan)+'</label>').join('')+
@@ -391,7 +406,7 @@ function openSaves(){const dt=new Date();
   if(!confirm('Planning "'+S.saves[i].n+'" weggooien?'))return;S.saves.splice(i,1);save();openSaves()})}
 
 function openMenu(){
- modal('<h3>Menu</h3><div class="mg"><button id="mSug">✨ Voorstel maken</button><button id="mEig">✎ Eigen strookjes</button><button id="mRe">↻ Opnieuw plannen</button><button class="sec" id="mSv">💾 Planningen</button><button id="mFs">⛶ Volledig scherm</button><button id="mPr">Printen</button><button class="sec" id="mEx">Exporteren</button><button class="sec" id="mIm">Importeren</button><button class="danger" id="mCl">Planning wissen</button></div>'+
+ modal('<h3>Menu</h3><div class="mg"><button id="mSug">✨ Voorstel maken</button><button id="mEig">✎ Eigen strookjes</button><button id="mRe">↻ Opnieuw plannen</button><button class="sec" id="mSv">💾 Planningen</button><button id="mFs">⛶ Volledig scherm</button><button id="mPr">Rooster printen</button><button id="mRp">Recepten printen</button><button class="sec" id="mEx">Exporteren</button><button class="sec" id="mIm">Importeren</button><button class="danger" id="mCl">Planning wissen</button></div>'+
  '<div class="frow"><label>Zoom <input type="range" id="zoom" min="4" max="16" value="'+S.set.zoom+'"></label></div><div class="lg"><span><i style="background:var(--g)"></i>kneden</span><span><i style="background:var(--y)"></i>rijzen</span><span><i style="background:var(--b)"></i>handeling</span><span><i style="background:var(--r)"></i>afbakken</span><span><i style="background:#f0a040"></i>oven opwarmen</span><span><i style="background:#999"></i>wisseltijd oven</span><span><i style="background:#ccc"></i>pauze</span><span>1 blokje = 5 minuten · tik op een strook voor tijd, oven en recept · sleep om te verplaatsen</span></div><h4>Instellingen</h4><div id="setp"></div><div class="frow"><button class="sec" id="mC">Sluiten</button></div>');
  $('#mC').onclick=closeM;$('#mSug').onclick=openSuggest;$('#mEig').onclick=openEigen;
  $('#mSv').onclick=openSaves;
@@ -399,6 +414,7 @@ function openMenu(){
   snap();const n=replan([]);closeM();toast(n?n+' product(en) passen niet binnen de werkdag':'Opnieuw ingedeeld',!n)};$('#mFs').onclick=()=>{closeM();fs(true)};$('#mPr').onclick=()=>{closeM();const dt=new Date();$('#pt').textContent='Bakkerijplanner \u00b7 NAC EA Catering \u2014 '+pad(dt.getDate())+'-'+pad(dt.getMonth()+1)+'-'+dt.getFullYear();setTimeout(()=>window.print(),100)};
  $('#mEx').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='bakkerijplanning.json';a.click()};
  $('#mIm').onclick=()=>$('#fImp').click();
+ $('#mRp').onclick=()=>{closeM();printRecepten(receptenVanPlanning())};
  $('#mCl').onclick=()=>{if(confirm('Hele planning wissen?')){snap();S.items=[];save();closeM();render()}};
  $('#zoom').oninput=e=>{S.set.zoom=+e.target.value;save();render()};
  settingsUI()}
