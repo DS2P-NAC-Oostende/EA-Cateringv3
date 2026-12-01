@@ -1,322 +1,401 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="nl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1530">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title>Servetvouwen – NAC</title>
-<style>
-:root {
-    --navy-950: #0b1530; --navy-900: #0f1c3f; --navy-800: #1e335f;
-    --goud: #c5a059; --goud-licht: #d9bd84; --goud-tekst: #7d5f26;
-    --papier: #f7f5f0; --kaart: #ffffff; --tekst: #1c2840; --tekst-zacht: #5b6474; --lijn: #e6e1d6;
-    --kop-font: "Playfair Display", Georgia, "Times New Roman", serif;
-    --tekst-font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-    --schaduw: 0 1px 2px rgba(11,21,48,.06), 0 8px 24px rgba(11,21,48,.07);
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-[hidden] { display: none !important; }
-body { font-family: var(--tekst-font); background: var(--papier); color: var(--tekst); line-height: 1.55; min-height: 100vh; }
-button, input { font: inherit; }
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Servetvouwen | EA Catering</title>
+    <meta name="theme-color" content="#0b1530">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap">
+    <!-- Zelfde opmaak als de app: kopbalk, tabbladen, kaarten -->
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* ---------- Alleen voor servetvouwen (voorvoegsel sv-) ---------- */
 
-/* Kopbalk, zelfde als EA Catering */
-.kop-balk {
-    background:
-        radial-gradient(120% 140% at 0% 0%, rgba(197,160,89,.14), transparent 45%),
-        linear-gradient(160deg, var(--navy-950), var(--navy-900) 55%, var(--navy-800));
-    color: #fff; padding: 1rem clamp(1rem, 4vw, 2.5rem);
-}
-.kop-inhoud { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-.terug { color: var(--goud-licht); text-decoration: none; font-size: .9rem; white-space: nowrap; }
-.terug:hover { color: #fff; }
-.merk { display: flex; align-items: center; gap: .9rem; min-width: 0; flex: 1; }
-.merk-logo { width: 3.25rem; height: 3.25rem; object-fit: contain; flex: none; }
-.merk h1 { font-family: var(--kop-font); font-size: clamp(1.3rem, 3vw, 1.7rem); font-weight: 600; line-height: 1.1; }
-.merk p { color: var(--goud-licht); font-size: .85rem; }
-.lang-switch { display: inline-flex; gap: 4px; background: rgba(255,255,255,.08); padding: 4px; border-radius: 999px; }
-.lang-btn { border: 0; background: none; color: #fff; padding: .35rem .7rem; border-radius: 999px; cursor: pointer; font-size: .8rem; font-weight: 600; letter-spacing: .05em; }
-.lang-btn.actief { background: var(--goud); color: var(--navy-950); }
+        /* Tekeningen */
+        .sv-stof { fill: #fff; stroke: var(--navy-900); stroke-width: 2; stroke-linejoin: round; }
+        .sv-mooi { fill: #ead9b0; stroke: var(--navy-900); stroke-width: 2; stroke-linejoin: round; }
+        .sv-blad { fill: #c9b27a; stroke: var(--navy-900); stroke-width: 2; stroke-linejoin: round; }
+        .sv-lijn { stroke: #a8821f; stroke-width: 2.4; stroke-dasharray: 7 5; stroke-linecap: round; }
+        .sv-lijn-vast { fill: none; stroke: var(--navy-800); stroke-width: 1.4; opacity: .55; }
+        .sv-pijl { fill: none; stroke: var(--navy-900); stroke-width: 2.6; stroke-linecap: round; marker-end: url(#sv-pijlpunt); }
+        .sv-zigzag { fill: none; stroke: var(--goud); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+        .sv-maat { stroke: var(--tekst-zacht); stroke-width: 2; stroke-dasharray: 2 4; }
+        .sv-laag { stroke: var(--navy-800); stroke-width: 1.5; opacity: .6; }
+        .sv-rol { fill: #ead9b0; stroke: var(--navy-900); stroke-width: 2; }
+        .sv-ring { fill: none; stroke: var(--goud); stroke-width: 5; }
+        .sv-ring-doel { stroke-dasharray: 5 5; opacity: .55; }
+        .sv-ring-vlak { fill: var(--goud); stroke: var(--navy-900); stroke-width: 1.5; }
+        .sv-bestek rect, .sv-bestek-vlak { fill: #9aa3b5; stroke: var(--navy-900); stroke-width: 1.2; }
+        .sv-tand { stroke: var(--navy-900); stroke-width: 1.6; stroke-linecap: round; }
+        .sv-bord { fill: #fff; stroke: #c9c2b0; stroke-width: 2; }
+        .sv-bord-in { fill: none; stroke: #e2dccd; stroke-width: 2; }
+        .sv-glas { fill: rgba(190, 210, 230, .35); stroke: var(--navy-800); stroke-width: 2; stroke-linejoin: round; }
+        .sv-om circle { fill: var(--navy-900); }
+        .sv-om path { fill: none; stroke: var(--goud); stroke-width: 2.6; stroke-linecap: round; marker-end: url(#sv-pijlpunt-goud); }
+        .sv-nr circle { fill: var(--goud); }
+        .sv-nr text { font: 700 11px var(--tekst-font); fill: var(--navy-950); text-anchor: middle; }
 
-main { max-width: 1200px; margin: 0 auto; padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 3rem; }
+        /* Tabbladenbalk: terugknop links */
+        .sv-terug { text-decoration: none; }
+        .sv-scheiding { flex: none; width: 1px; align-self: stretch; margin: .3rem .2rem; background: rgba(197,160,89,.35); }
 
-.bedien { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
-.filters { display: flex; flex-wrap: wrap; gap: .45rem; }
-.filter { border: 1px solid var(--lijn); background: var(--kaart); color: var(--navy-900); padding: .4rem .9rem; border-radius: 999px; cursor: pointer; font-size: .88rem; }
-.filter.actief { background: var(--navy-900); color: #fff; border-color: var(--navy-900); }
-.zoek { border: 1px solid var(--lijn); background: var(--kaart); padding: .5rem .85rem; border-radius: 999px; min-width: 220px; color: var(--tekst); }
-.zoek:focus { outline: 2px solid var(--goud); outline-offset: 1px; }
+        /* Kaarten in het overzicht */
+        .sv-kaart { position: relative; }
+        .sv-kaart .video-link { text-decoration: none; color: inherit; }
+        .sv-kaart .video-info { padding-right: 3.4rem; }
+        @media (max-width: 560px) { .sv-kaart .video-info p { display: none; } }
+        .sv-thumb { aspect-ratio: 4 / 3; background: var(--papier); border-bottom: 1px solid var(--lijn); display: grid; place-items: center; padding: .5rem; }
+        .sv-thumb svg { width: 100%; height: 100%; }
+        .sv-kaart .video-info p { order: 3; color: var(--tekst-zacht); font-size: .88rem; line-height: 1.45; }
+        .sv-ster {
+            position: absolute; top: .6rem; right: .6rem; z-index: 3;
+            width: 2.4rem; height: 2.4rem; display: grid; place-items: center; cursor: pointer;
+            border-radius: 50%; border: 1px solid var(--lijn); background: rgba(255,255,255,.95);
+            color: var(--goud-tekst); font-size: 1.15rem; line-height: 1;
+            box-shadow: 0 2px 8px rgba(11,21,48,.12);
+        }
+        .sv-ster[aria-pressed="true"] { background: var(--goud); border-color: var(--goud); color: var(--navy-950); }
 
-.rooster { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
-.kaart { position: relative; background: var(--kaart); border: 1px solid var(--lijn); border-radius: 14px; box-shadow: var(--schaduw); padding: .9rem; cursor: pointer; text-align: left; transition: transform .18s ease, box-shadow .18s ease; display: flex; flex-direction: column; gap: .4rem; }
-.kaart:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(11,21,48,.14); }
-.kaart:focus-visible { outline: 2px solid var(--goud); outline-offset: 2px; }
-.kaart .beeld { background: var(--papier); border-radius: 10px; padding: .5rem; }
-.kaart .beeld svg { width: 100%; height: auto; display: block; }
-.kaart h2 { font-family: var(--kop-font); font-size: 1.15rem; color: var(--navy-900); }
-.kaart p { color: var(--tekst-zacht); font-size: .85rem; }
-.meta { font-size: .75rem; color: var(--goud-tekst); letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
-.ster { position: absolute; top: .6rem; right: .6rem; border: 0; background: rgba(255,255,255,.9); border-radius: 50%; width: 2rem; height: 2rem; cursor: pointer; font-size: 1.1rem; color: var(--goud-tekst); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
-.ster[aria-pressed="true"] { color: var(--goud); }
-.leeg { color: var(--tekst-zacht); padding: 2rem 0; text-align: center; }
+        /* Detail: overzichtskaart bovenaan */
+        .sv-intro {
+            display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.5rem;
+            background: var(--kaart); border: 1px solid var(--lijn); border-radius: 14px; box-shadow: var(--schaduw);
+            padding: 1.25rem; margin-bottom: 2rem;
+        }
+        .sv-intro-beeld { background: var(--papier); border-radius: 10px; display: grid; place-items: center; padding: .75rem; }
+        .sv-intro-beeld svg { width: 100%; max-height: 280px; }
+        .sv-intro h3 { font-family: var(--kop-font); font-size: 1.3rem; color: var(--navy-950); margin-bottom: .6rem; }
+        .sv-feiten { display: grid; gap: .55rem; margin-bottom: 1rem; }
+        .sv-feit { display: flex; gap: .6rem; font-size: .95rem; }
+        .sv-feit b { flex: none; min-width: 6.5rem; color: var(--goud-tekst); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; padding-top: .2rem; }
+        .sv-tip { background: #f6efdc; border-left: 4px solid var(--goud); border-radius: 8px; padding: .75rem .9rem; font-size: .93rem; }
+        .sv-tip b { color: var(--navy-950); }
+        .sv-legenda { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin-top: 1rem; font-size: .82rem; color: var(--tekst-zacht); }
+        .sv-legenda span { display: inline-flex; align-items: center; gap: .4rem; }
+        .sv-legenda svg { width: 30px; height: 16px; flex: none; }
 
-/* Detailweergave */
-.terug-knop { border: 1px solid var(--lijn); background: var(--kaart); color: var(--navy-900); padding: .45rem .9rem; border-radius: 999px; cursor: pointer; margin-bottom: 1rem; font-size: .9rem; }
-.detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; align-items: stretch; }
-.detail h2 { font-family: var(--kop-font); font-size: clamp(1.5rem, 3vw, 2rem); color: var(--navy-900); }
-.detail .kort { color: var(--tekst-zacht); margin: .3rem 0 .8rem; }
-.chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1rem; }
-.chip { background: var(--kaart); border: 1px solid var(--lijn); border-radius: 999px; padding: .25rem .75rem; font-size: .83rem; }
-.chip b { color: var(--navy-900); }
-.stap-kaart { background: var(--kaart); border: 1px solid var(--lijn); border-radius: 14px; box-shadow: var(--schaduw); padding: 1.4rem; }
-.stap-nr { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; background: var(--navy-900); color: var(--goud); font-weight: 700; margin-bottom: .6rem; }
-.stap-kaart h3 { font-family: var(--kop-font); font-size: 1.25rem; color: var(--navy-900); margin-bottom: .4rem; }
-.stap-kaart p { font-size: 1.02rem; }
-.tip { margin-top: 1rem; background: #f3ead0; border-left: 4px solid var(--goud); border-radius: 8px; padding: .7rem .85rem; font-size: .92rem; }
-.tip b { color: var(--navy-900); }
-.resultaat { background: var(--kaart); border: 1px solid var(--lijn); border-radius: 14px; box-shadow: var(--schaduw); padding: 1rem; text-align: center; display: flex; flex-direction: column; justify-content: center; }
-.resultaat svg { width: 100%; max-height: 260px; }
-.resultaat small { color: var(--tekst-zacht); margin-top: .4rem; }
-.voortgang { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 1.1rem 0 .6rem; }
-.voortgang button { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--navy-900); background: #fff; padding: 0; cursor: pointer; }
-.voortgang button.actief { background: var(--goud); border-color: var(--goud); }
-.voortgang button.klaar { background: var(--navy-900); }
-.nav { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
-.nav button { background: var(--navy-900); color: #fff; border: 0; border-radius: 999px; padding: .6rem 1.2rem; cursor: pointer; }
-.nav button:disabled { background: var(--lijn); color: var(--tekst-zacht); cursor: default; }
-.nav span { color: var(--tekst-zacht); font-size: .92rem; }
+        /* Detail: stappen */
+        .sv-stappen-kop { font-family: var(--kop-font); font-size: 1.4rem; color: var(--navy-950); margin-bottom: 1rem; display: flex; align-items: center; gap: .7rem; }
+        .sv-stappen-kop::before { content: ""; width: 1.6rem; height: 2px; background: var(--goud); }
+        .sv-stappen { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; counter-reset: stap; }
+        .sv-stap { background: var(--kaart); border: 1px solid var(--lijn); border-radius: 14px; box-shadow: var(--schaduw); overflow: hidden; display: flex; flex-direction: column; }
+        .sv-stap-beeld { position: relative; aspect-ratio: 4 / 3; background: var(--papier); border-bottom: 1px solid var(--lijn); padding: .5rem; }
+        .sv-stap-beeld svg { width: 100%; height: 100%; }
+        .sv-stap-nr {
+            position: absolute; top: .6rem; left: .6rem;
+            width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center;
+            background: var(--navy-900); color: var(--goud); font-weight: 600; font-size: 1rem;
+            box-shadow: 0 0 0 3px rgba(197,160,89,.35);
+        }
+        .sv-stap-tekst { padding: 1rem 1.15rem 1.2rem; }
+        .sv-stap-tekst h4 { font-size: 1.02rem; color: var(--navy-950); margin-bottom: .3rem; }
+        .sv-stap-tekst p { font-size: .95rem; color: var(--tekst); }
+        .sv-stap.sv-klaar { border-color: var(--goud); }
+        .sv-stap.sv-klaar .sv-stap-nr { background: var(--goud); color: var(--navy-950); }
 
-@media (max-width: 820px) {
-    .detail { grid-template-columns: 1fr; }
-    .zoek { min-width: 0; width: 100%; }
-}
-</style>
+        .sv-onder { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; margin-top: 2rem; }
+        .sv-knop {
+            display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 1.2rem;
+            border-radius: 999px; border: 1px solid var(--lijn); background: var(--kaart); color: var(--navy-950);
+            font-weight: 600; font-size: .92rem; cursor: pointer; text-decoration: none;
+        }
+        .sv-knop:hover { border-color: var(--goud); }
+        .sv-knop.sv-hoofd { background: var(--navy-900); color: #fff; border-color: var(--navy-900); }
+
+        /* Hero in detailweergave: chips */
+        .sv-chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+        .sv-chip { font-size: .8rem; font-weight: 600; padding: .3rem .75rem; border-radius: 999px; border: 1px solid rgba(197,160,89,.5); color: #e9dcbb; }
+
+        @media (max-width: 760px) {
+            .sv-intro { grid-template-columns: 1fr; padding: 1rem; }
+            .sv-feit b { min-width: 5.5rem; }
+            .sv-stappen { gap: 1rem; }
+            .sv-onder { flex-direction: column; }
+            .sv-onder .sv-hoofd { order: -1; }
+            .sv-knop { justify-content: center; }
+        }
+    </style>
 </head>
 <body>
 
+<!-- Pijlpunten voor de tekeningen (één keer voor de hele pagina) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <marker id="sv-pijlpunt" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 Z" fill="#0f1c3f"/>
+        </marker>
+        <marker id="sv-pijlpunt-goud" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 Z" fill="#c5a059"/>
+        </marker>
+    </defs>
+</svg>
+
 <header class="kop-balk">
-    <div class="kop-inhoud">
-        <a class="terug" href="index.html">← EA Catering</a>
+    <div class="hero-top">
         <div class="merk">
-            <img class="merk-logo" src="nac-logo.png" alt="NAC">
+            <img class="merk-logo" src="nac-logo.png" alt="Navy Academy embleem">
             <div>
+                <p class="eyebrow">NAC Performance Support</p>
                 <h1 data-i18n="titel">Servetvouwen</h1>
-                <p data-i18n="sub">Stap voor stap het servet vouwen</p>
             </div>
         </div>
         <div class="lang-switch" role="group" aria-label="Taal / Langue / Language">
-            <button type="button" class="lang-btn" data-lang="nl">NL</button>
-            <button type="button" class="lang-btn" data-lang="fr">FR</button>
-            <button type="button" class="lang-btn" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="nl" title="Nederlands">NL</button>
+            <button type="button" class="lang-btn" data-lang="fr" title="Français">FR</button>
+            <button type="button" class="lang-btn" data-lang="en" title="English">EN</button>
         </div>
     </div>
 </header>
 
-<main>
-    <!-- Overzicht -->
-    <section id="overzicht">
-        <div class="bedien">
-            <div class="filters" id="filters"></div>
-            <input type="search" class="zoek" id="zoek" placeholder="Zoeken" aria-label="Zoeken">
-        </div>
-        <div class="rooster" id="rooster"></div>
-        <p class="leeg" id="leeg" hidden></p>
-    </section>
+<nav class="nav-tabs" id="balk" aria-label="Filter"></nav>
 
-    <!-- Detail -->
-    <section id="detail" hidden></section>
-</main>
+<section class="hero">
+    <div class="hero-body" id="hero"></div>
+</section>
+
+<main class="container" id="inhoud"></main>
+
+<footer>
+    <img class="footer-logo" src="nac-logo.png" alt="">
+    <p>Navy Academy Oostende · EA Catering</p>
+</footer>
 
 <script src="servetvouwen-data.js"></script>
 <script>
+// =============================================================
+// Servetvouwen - pagina
+// -------------------------------------------------------------
+// Twee weergaven op één pagina:
+//   - overzicht: alle vouwen als kaarten (zoeken, filter, favorieten)
+//   - detail:    één vouw met alle stappen onder elkaar (adres #id)
+// De vouwen zelf staan in servetvouwen-data.js.
+// Taal: zelfde sleutel als de app (nac-lang). Favorieten: eigen sleutel met
+// het voorvoegsel van EA Catering (eac-v3-), zodat ze niets van andere apps raken.
+// =============================================================
 (function () {
     "use strict";
 
+    const VOUWEN = window.SERVETVOUWEN || [];
     const TALEN = ["nl", "fr", "en"];
-    const VERTALING = {
-        titel:      { nl: "Servetvouwen", fr: "Pliage de serviettes", en: "Napkin folding" },
-        sub:        { nl: "Stap voor stap het servet vouwen", fr: "Plier la serviette étape par étape", en: "Fold the napkin step by step" },
-        alle:       { nl: "Alle", fr: "Tous", en: "All" },
-        basis:      { nl: "Basis", fr: "Basique", en: "Basic" },
-        gevorderd:  { nl: "Gevorderd", fr: "Avancé", en: "Advanced" },
-        favorieten: { nl: "Favorieten", fr: "Favoris", en: "Favourites" },
-        zoek:       { nl: "Zoeken", fr: "Rechercher", en: "Search" },
-        leeg:       { nl: "Geen vouwen gevonden.", fr: "Aucun pliage trouvé.", en: "No folds found." },
-        niveau:     { nl: "Niveau", fr: "Niveau", en: "Level" },
-        tijd:       { nl: "Tijd", fr: "Durée", en: "Time" },
-        benodigd:   { nl: "Benodigd", fr: "Matériel", en: "Needed" },
-        tip:        { nl: "Tip", fr: "Conseil", en: "Tip" },
-        vorige:     { nl: "← Vorige", fr: "← Précédent", en: "← Previous" },
-        volgende:   { nl: "Volgende →", fr: "Suivant →", en: "Next →" },
-        stap:       { nl: "Stap {a} van {b}", fr: "Étape {a} sur {b}", en: "Step {a} of {b}" },
-        opnieuw:    { nl: "Opnieuw beginnen", fr: "Recommencer", en: "Start again" },
-        terug:      { nl: "← Alle vouwen", fr: "← Tous les pliages", en: "← All folds" },
-        resultaat:  { nl: "Eindresultaat (schematische tekening)", fr: "Résultat final (schéma)", en: "Final result (schematic drawing)" },
-        min:        { nl: "min", fr: "min", en: "min" },
-        ster:       { nl: "Favoriet", fr: "Favori", en: "Favourite" }
-    };
-
     const SLEUTEL_TAAL = "nac-lang";
     const SLEUTEL_FAV = "eac-v3-servet-fav";
 
+    const TEKST = {
+        titel:      ["Servetvouwen", "Pliage de serviettes", "Napkin folding"],
+        terug:      ["EA Catering", "EA Catering", "EA Catering"],
+        alle:       ["Alle", "Tous", "All"],
+        basis:      ["Basis", "Facile", "Basic"],
+        gevorderd:  ["Gevorderd", "Avancé", "Advanced"],
+        favorieten: ["Favorieten", "Favoris", "Favourites"],
+        heroSub:    ["Restaurant", "Restaurant", "Restaurant"],
+        heroTitel:  ["Servetten vouwen", "Plier les serviettes", "Folding napkins"],
+        heroIntro:  ["Kies een vouw en volg de stappen. Elke stap heeft een tekening: de gestippelde lijn is waar je vouwt, de pijl laat zien welke kant op.",
+                     "Choisissez un pliage et suivez les étapes. Chaque étape a un dessin : la ligne pointillée indique où plier, la flèche dans quel sens.",
+                     "Pick a fold and follow the steps. Every step has a drawing: the dotted line shows where to fold, the arrow shows which way."],
+        zoek:       ["Zoek een vouw, bijv. kaars of bestek", "Cherchez un pliage, p. ex. bougie", "Search a fold, e.g. candle"],
+        aantal:     ["{n} vouwen", "{n} pliages", "{n} folds"],
+        aantal1:    ["1 vouw", "1 pliage", "1 fold"],
+        leeg:       ["Geen vouwen gevonden. Probeer een ander woord of kies Alle.", "Aucun pliage trouvé. Essayez un autre mot ou choisissez Tous.", "No folds found. Try another word or choose All."],
+        leegFav:    ["Nog geen favorieten. Tik op de ster bij een vouw.", "Pas encore de favoris. Touchez l'étoile d'un pliage.", "No favourites yet. Tap the star on a fold."],
+        min:        ["min", "min", "min"],
+        stappenN:   ["{n} stappen", "{n} étapes", "{n} steps"],
+        alleVouwen: ["Alle vouwen", "Tous les pliages", "All folds"],
+        resultaat:  ["Zo ziet het eruit", "Le résultat", "The result"],
+        niveau:     ["Niveau", "Niveau", "Level"],
+        tijd:       ["Tijd", "Durée", "Time"],
+        nodig:      ["Nodig", "Matériel", "You need"],
+        tip:        ["Tip", "Conseil", "Tip"],
+        stappen:    ["Stap voor stap", "Étape par étape", "Step by step"],
+        lVouw:      ["vouwlijn", "ligne de pli", "fold line"],
+        lPijl:      ["vouwrichting", "sens du pli", "fold direction"],
+        lOm:        ["omdraaien", "retourner", "turn over"],
+        lMooi:      ["mooie kant", "beau côté", "good side"],
+        klaar:      ["Klaar", "Terminé", "Done"],
+        vorige:     ["Vorige vouw", "Pliage précédent", "Previous fold"],
+        volgende:   ["Volgende vouw", "Pliage suivant", "Next fold"],
+        ster:       ["Bewaar als favoriet", "Ajouter aux favoris", "Save as favourite"]
+    };
+
     let taal = "nl";
     try { const t = localStorage.getItem(SLEUTEL_TAAL); if (TALEN.indexOf(t) > -1) taal = t; } catch (e) {}
-
-    let filter = "alle";
-    let zoekTekst = "";
     let favorieten = [];
     try { favorieten = JSON.parse(localStorage.getItem(SLEUTEL_FAV)) || []; } catch (e) { favorieten = []; }
+    let filter = "alle";
+    let zoek = "";
 
-    const T = (k) => VERTALING[k][taal] || VERTALING[k].nl;
-    const tekst = (obj) => (obj && (obj[taal] || obj.nl)) || "";
+    const T = (k, n) => {
+        const r = TEKST[k][TALEN.indexOf(taal)] || TEKST[k][0];
+        return n === undefined ? r : r.replace("{n}", n);
+    };
+    const tk = (o) => (o && (o[taal] || o.nl)) || "";
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const bewaarFav = () => { try { localStorage.setItem(SLEUTEL_FAV, JSON.stringify(favorieten)); } catch (e) {} };
-
     const $ = (id) => document.getElementById(id);
-    const overzicht = $("overzicht"), detail = $("detail");
-    let huidig = null, stap = 0;
+    const isFav = (id) => favorieten.indexOf(id) > -1;
+    const wisselFav = (id) => {
+        const i = favorieten.indexOf(id);
+        if (i > -1) favorieten.splice(i, 1); else favorieten.push(id);
+        try { localStorage.setItem(SLEUTEL_FAV, JSON.stringify(favorieten)); } catch (e) {}
+    };
+    const huidigeVouw = () => VOUWEN.find((v) => "#" + v.id === location.hash) || null;
 
     // ---------- Taal ----------
     function zetTaal(t) {
         taal = t;
         try { localStorage.setItem(SLEUTEL_TAAL, t); } catch (e) {}
         document.documentElement.lang = t;
-        document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("actief", b.dataset.lang === t));
+        document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === t));
         document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = T(el.dataset.i18n); });
-        $("zoek").placeholder = T("zoek");
-        $("zoek").setAttribute("aria-label", T("zoek"));
         teken();
     }
     document.querySelectorAll(".lang-btn").forEach((b) => b.addEventListener("click", () => zetTaal(b.dataset.lang)));
 
-    // ---------- Overzicht ----------
-    const FILTERS = [
-        { k: "alle", fn: () => true },
-        { k: "basis", fn: (v) => v.niveau === "basis" },
-        { k: "gevorderd", fn: (v) => v.niveau === "gevorderd" },
-        { k: "favorieten", fn: (v) => favorieten.indexOf(v.id) > -1 }
-    ];
-
-    function tekenFilters() {
-        $("filters").innerHTML = FILTERS.map((f) =>
-            `<button type="button" class="filter${f.k === filter ? " actief" : ""}" data-f="${f.k}">${T(f.k)}</button>`
-        ).join("");
-        $("filters").querySelectorAll(".filter").forEach((b) =>
-            b.addEventListener("click", () => { filter = b.dataset.f; teken(); })
-        );
+    // ---------- Tabbladenbalk ----------
+    function tekenBalk(v) {
+        const terug = `<a class="tab-btn sv-terug" href="${v ? "#" : "index.html"}">← ${esc(v ? T("alleVouwen") : T("terug"))}</a>`;
+        if (v) { $("balk").innerHTML = terug; return; }
+        const telling = {
+            alle: VOUWEN.length,
+            basis: VOUWEN.filter((x) => x.niveau === "basis").length,
+            gevorderd: VOUWEN.filter((x) => x.niveau === "gevorderd").length,
+            favorieten: favorieten.filter((id) => VOUWEN.some((x) => x.id === id)).length
+        };
+        $("balk").innerHTML = terug + '<span class="sv-scheiding" aria-hidden="true"></span>' +
+            ["alle", "basis", "gevorderd", "favorieten"].map((k) =>
+                `<button type="button" class="tab-btn${k === filter ? " active" : ""}" data-f="${k}" aria-pressed="${k === filter}">${T(k)}<span class="teller">${telling[k]}</span></button>`
+            ).join("");
+        $("balk").querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { filter = b.dataset.f; teken(); }));
     }
 
-    function tekenRooster() {
-        const fn = FILTERS.find((f) => f.k === filter).fn;
-        const q = zoekTekst.trim().toLowerCase();
-        const lijst = window.SERVETVOUWEN.filter((v) => fn(v) && (
-            !q || tekst(v.naam).toLowerCase().indexOf(q) > -1 || tekst(v.kort).toLowerCase().indexOf(q) > -1
-        ));
-        $("rooster").innerHTML = lijst.map((v) => {
-            const fav = favorieten.indexOf(v.id) > -1;
-            return `<article class="kaart" tabindex="0" role="button" data-id="${v.id}" aria-label="${esc(tekst(v.naam))}">
-                <button type="button" class="ster" data-ster="${v.id}" aria-pressed="${fav}" aria-label="${T("ster")}">${fav ? "★" : "☆"}</button>
-                <div class="beeld">${v.resultaat}</div>
-                <span class="meta">${T(v.niveau)} · ${v.minuten} ${T("min")}</span>
-                <h2>${esc(tekst(v.naam))}</h2>
-                <p>${esc(tekst(v.kort))}</p>
-            </article>`;
-        }).join("");
-        $("leeg").hidden = lijst.length > 0;
-        $("leeg").textContent = T("leeg");
+    // ---------- Overzicht ----------
+    function gefilterd() {
+        const q = zoek.trim().toLowerCase();
+        return VOUWEN.filter((v) => {
+            if (filter === "basis" || filter === "gevorderd") { if (v.niveau !== filter) return false; }
+            if (filter === "favorieten" && !isFav(v.id)) return false;
+            if (!q) return true;
+            return [v.naam, v.kort].some((o) => TALEN.some((l) => (o[l] || "").toLowerCase().indexOf(q) > -1));
+        });
+    }
 
-        $("rooster").querySelectorAll(".kaart").forEach((k) => {
-            const open = () => toonDetail(k.dataset.id);
-            k.addEventListener("click", open);
-            k.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
-        });
-        $("rooster").querySelectorAll(".ster").forEach((s) => {
-            s.addEventListener("click", (e) => {
-                e.stopPropagation();
-                const id = s.dataset.ster;
-                const i = favorieten.indexOf(id);
-                if (i > -1) favorieten.splice(i, 1); else favorieten.push(id);
-                bewaarFav();
-                teken();
-            });
-        });
+    function tekenOverzicht() {
+        $("hero").innerHTML = `
+            <p class="hero-sub">${T("heroSub")}</p>
+            <h2>${T("heroTitel")}</h2>
+            <p class="hero-intro">${T("heroIntro")}</p>
+            <div class="zoek">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <input type="search" id="zoekveld" autocomplete="off" placeholder="${esc(T("zoek"))}" aria-label="${esc(T("zoek"))}" value="${esc(zoek)}">
+            </div>
+            <p class="aantal" id="aantal"></p>`;
+        $("zoekveld").addEventListener("input", (e) => { zoek = e.target.value; tekenKaarten(); });
+        tekenKaarten();
+    }
+
+    function tekenKaarten() {
+        const lijst = gefilterd();
+        $("aantal").textContent = lijst.length === 1 ? T("aantal1") : T("aantal", lijst.length);
+        if (!lijst.length) {
+            $("inhoud").innerHTML = `<div class="video-grid"><p class="leeg">${filter === "favorieten" && !zoek ? T("leegFav") : T("leeg")}</p></div>`;
+            return;
+        }
+        $("inhoud").innerHTML = `<div class="video-grid">${lijst.map((v) => `
+            <article class="video-card sv-kaart">
+                <a class="video-link" href="#${v.id}">
+                    <div class="sv-thumb">${v.resultaat}</div>
+                    <div class="video-info">
+                        <span class="video-cat">${T(v.niveau)} · ${v.minuten} ${T("min")} · ${T("stappenN", v.stappen.length)}</span>
+                        <h3>${esc(tk(v.naam))}</h3>
+                        <p>${esc(tk(v.kort))}</p>
+                    </div>
+                </a>
+                <button type="button" class="sv-ster" data-ster="${v.id}" aria-pressed="${isFav(v.id)}" aria-label="${esc(T("ster"))}" title="${esc(T("ster"))}">${isFav(v.id) ? "★" : "☆"}</button>
+            </article>`).join("")}</div>`;
+        $("inhoud").querySelectorAll("[data-ster]").forEach((b) => b.addEventListener("click", () => {
+            wisselFav(b.dataset.ster);
+            tekenBalk(null);
+            tekenKaarten();
+        }));
     }
 
     // ---------- Detail ----------
-    function toonDetail(id) {
-        huidig = window.SERVETVOUWEN.find((v) => v.id === id);
-        stap = 0;
-        overzicht.hidden = true;
-        detail.hidden = false;
-        tekenDetail();
-        window.scrollTo(0, 0);
+    function legenda() {
+        const s = (inhoud) => `<svg viewBox="0 0 30 16" aria-hidden="true">${inhoud}</svg>`;
+        return `<div class="sv-legenda">
+            <span>${s('<line class="sv-lijn" x1="2" y1="8" x2="28" y2="8"/>')}${T("lVouw")}</span>
+            <span>${s('<path class="sv-pijl" d="M3 12 Q15 0 24 10"/>')}${T("lPijl")}</span>
+            <span>${s('<g class="sv-om" transform="translate(15 8) scale(.42)"><circle r="17"/><path d="M-9 -3 A9 9 0 0 1 8 -4"/><path d="M9 3 A9 9 0 0 1 -8 4"/></g>')}${T("lOm")}</span>
+            <span>${s('<rect class="sv-mooi" x="6" y="2" width="18" height="12" rx="2"/>')}${T("lMooi")}</span>
+        </div>`;
     }
 
-    function tekenDetail() {
-        const v = huidig;
+    function tekenDetail(v) {
+        const i = VOUWEN.indexOf(v);
+        const vorige = VOUWEN[(i - 1 + VOUWEN.length) % VOUWEN.length];
+        const volgende = VOUWEN[(i + 1) % VOUWEN.length];
         const n = v.stappen.length;
-        const s = v.stappen[stap];
-        const laatste = stap === n - 1;
-        const dots = v.stappen.map((_, k) =>
-            `<button type="button" class="${k === stap ? "actief" : (k < stap ? "klaar" : "")}" data-k="${k}" aria-label="${k + 1}"></button>`
-        ).join("");
 
-        detail.innerHTML = `
-            <button type="button" class="terug-knop" id="terugKnop">${T("terug")}</button>
-            <h2>${esc(tekst(v.naam))}</h2>
-            <p class="kort">${esc(tekst(v.kort))}</p>
-            <div class="chips">
-                <span class="chip"><b>${T("niveau")}:</b> ${T(v.niveau)}</span>
-                <span class="chip"><b>${T("tijd")}:</b> ${v.minuten} ${T("min")}</span>
-                <span class="chip"><b>${T("benodigd")}:</b> ${esc(tekst(v.benodigd))}</span>
-            </div>
-            <div class="detail" style="margin-top:0">
+        $("hero").innerHTML = `
+            <p class="hero-sub">${T(v.niveau)} · ${v.minuten} ${T("min")}</p>
+            <h2>${esc(tk(v.naam))}</h2>
+            <p class="hero-intro">${esc(tk(v.kort))}</p>
+            <div class="sv-chips">
+                <span class="sv-chip">${T("stappenN", n)}</span>
+                <button type="button" class="sv-chip sv-ster-chip" id="favDetail" aria-pressed="${isFav(v.id)}" style="background:none;cursor:pointer;font:inherit;font-size:.8rem;font-weight:600">${isFav(v.id) ? "★" : "☆"} ${T("favorieten")}</button>
+            </div>`;
+
+        $("inhoud").innerHTML = `
+            <section class="sv-intro">
+                <div class="sv-intro-beeld">${v.resultaat}</div>
                 <div>
-                    <div class="stap-kaart">
-                        <div class="stap-nr">${stap + 1}</div>
-                        <h3>${esc(tekst(s.titel))}</h3>
-                        <p>${esc(tekst(s.tekst))}</p>
-                        ${laatste ? `<div class="tip"><b>${T("tip")}:</b> ${esc(tekst(v.tip))}</div>` : ""}
+                    <h3>${T("resultaat")}</h3>
+                    <div class="sv-feiten">
+                        <div class="sv-feit"><b>${T("niveau")}</b><span>${T(v.niveau)}</span></div>
+                        <div class="sv-feit"><b>${T("tijd")}</b><span>± ${v.minuten} ${T("min")}</span></div>
+                        <div class="sv-feit"><b>${T("nodig")}</b><span>${esc(tk(v.benodigd))}</span></div>
                     </div>
+                    <p class="sv-tip"><b>${T("tip")}:</b> ${esc(tk(v.tip))}</p>
+                    ${legenda()}
                 </div>
-                <div class="resultaat">
-                    ${v.resultaat}
-                    <small>${T("resultaat")}</small>
-                </div>
-            </div>
-            <div class="voortgang">${dots}</div>
-            <div class="nav">
-                <button type="button" id="vorige" ${stap === 0 ? "disabled" : ""}>${T("vorige")}</button>
-                <span>${T("stap").replace("{a}", stap + 1).replace("{b}", n)}</span>
-                <button type="button" id="volgende" ${laatste ? "disabled" : ""}>${T("volgende")}</button>
-            </div>
-            ${laatste ? `<p style="text-align:center;margin-top:1rem"><button type="button" class="terug-knop" id="opnieuw">${T("opnieuw")}</button></p>` : ""}
-        `;
+            </section>
 
-        $("terugKnop").onclick = () => { detail.hidden = true; overzicht.hidden = false; teken(); };
-        $("vorige").onclick = () => { if (stap > 0) { stap--; tekenDetail(); } };
-        $("volgende").onclick = () => { if (!laatste) { stap++; tekenDetail(); } };
-        const op = $("opnieuw");
-        if (op) op.onclick = () => { stap = 0; tekenDetail(); };
-        detail.querySelectorAll(".voortgang button").forEach((b) =>
-            b.addEventListener("click", () => { stap = Number(b.dataset.k); tekenDetail(); })
-        );
+            <h3 class="sv-stappen-kop">${T("stappen")}</h3>
+            <ol class="sv-stappen">
+                ${v.stappen.map((s, k) => `
+                <li class="sv-stap${k === n - 1 ? " sv-klaar" : ""}">
+                    <div class="sv-stap-beeld">
+                        <span class="sv-stap-nr" aria-hidden="true">${k === n - 1 ? "✓" : k + 1}</span>
+                        ${s.beeld || v.resultaat}
+                    </div>
+                    <div class="sv-stap-tekst">
+                        <h4>${k + 1}. ${esc(tk(s.titel))}</h4>
+                        <p>${esc(tk(s.tekst))}</p>
+                    </div>
+                </li>`).join("")}
+            </ol>
+
+            <div class="sv-onder">
+                <a class="sv-knop" href="#${vorige.id}">← ${esc(tk(vorige.naam))}</a>
+                <a class="sv-knop sv-hoofd" href="#">${T("alleVouwen")}</a>
+                <a class="sv-knop" href="#${volgende.id}">${esc(tk(volgende.naam))} →</a>
+            </div>`;
+
+        $("favDetail").addEventListener("click", () => { wisselFav(v.id); tekenDetail(v); });
     }
 
-    document.addEventListener("keydown", (e) => {
-        if (detail.hidden) return;
-        if (e.key === "ArrowRight") $("volgende") && $("volgende").click();
-        if (e.key === "ArrowLeft") $("vorige") && $("vorige").click();
-        if (e.key === "Escape") $("terugKnop") && $("terugKnop").click();
-    });
-
+    // ---------- Wisselen tussen overzicht en detail ----------
+    let vorigeHash = null;
     function teken() {
-        tekenFilters();
-        tekenRooster();
-        if (!detail.hidden && huidig) tekenDetail();
+        const v = huidigeVouw();
+        tekenBalk(v);
+        if (v) tekenDetail(v); else tekenOverzicht();
+        document.title = (v ? tk(v.naam) + " | " : "") + T("titel") + " | EA Catering";
+        if (location.hash !== vorigeHash) { window.scrollTo(0, 0); vorigeHash = location.hash; }
     }
-
-    $("zoek").addEventListener("input", (e) => { zoekTekst = e.target.value; tekenRooster(); });
+    window.addEventListener("hashchange", teken);
 
     zetTaal(taal);
 })();

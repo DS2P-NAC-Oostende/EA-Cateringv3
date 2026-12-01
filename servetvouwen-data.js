@@ -1,205 +1,587 @@
 // =============================================================
-// Servetvouwen - de vouwen zelf
+// Servetvouwen - de vouwen en hun tekeningen
 // -------------------------------------------------------------
-// LEERMODUS - een vouw toevoegen of aanpassen:
-//   1. Kopieer één blok uit de lijst VOUWEN (tussen { en }).
-//   2. Geef het een nieuw, uniek id (kleine letters, geen spaties).
-//   3. Vul de teksten in voor nl, fr en en. Ontbreekt er één, dan
-//      wordt de Nederlandse tekst getoond.
-//   4. niveau: "basis" of "gevorderd". minuten: een getal.
-//   5. resultaat: een SVG met viewBox "0 0 200 160". Gebruik de kleuren
-//      uit KLEUR hieronder zodat het in de huisstijl past.
-// De pagina servetvouwen.html leest deze lijst; er is verder niets
-// om aan te passen.
+// LEERMODUS - een vouw toevoegen of aanpassen
+//   Elke vouw is één blok in de lijst onderaan (window.SERVETVOUWEN).
+//   - id: kort, kleine letters, uniek (komt in het adres: servetvouwen.html#id)
+//   - niveau: "basis" of "gevorderd"; minuten: een getal
+//   - teksten via t("Nederlands", "Français", "English")
+//   - elke stap heeft een titel, een tekst en een tekening (beeld)
+//
+// TEKENINGEN - alles in een vak van 240 x 180 (x naar rechts, y naar onder).
+// Gebruik de bouwstenen hieronder; dan blijven alle tekeningen gelijk van stijl:
+//   stof("x,y x,y ...")        servet, de kant die je nu ziet (wit)
+//   mooi("x,y x,y ...")        servet, de mooie kant (goud getint)
+//   lijn(x1,y1,x2,y2)          vouwlijn (gestippeld)
+//   pijl(x1,y1,x2,y2,bocht)    vouwrichting (gebogen pijl; bocht + of - kiest de kant)
+//   om()                       symbool "omdraaien" rechtsboven
+//   bestek(x,boven,onder)      mes en vork rechtop
+//   bord() / bordBoven()       een bord (zijaanzicht / bovenaanzicht) voor het resultaat
 // =============================================================
 
 (function () {
     "use strict";
 
-    const KLEUR = { navy: "#0f1c3f", goud: "#c5a059", licht: "#e6e1d6" };
-    const n = KLEUR.navy, g = KLEUR.goud, l = KLEUR.licht, w = "#ffffff";
+    const t = (nl, fr, en) => ({ nl, fr, en });
 
-    const SVG = {
-        waaier: `<svg viewBox="0 0 200 160"><g transform="translate(100,150)">${[-54, -36, -18, 0, 18, 36, 54].map((a, i) => `<rect x="-9" y="-130" width="18" height="130" rx="3" fill="${i % 2 ? g : n}" transform="rotate(${a})"/>`).join("")}</g><rect x="88" y="142" width="24" height="12" rx="3" fill="${n}"/></svg>`,
-        roos: `<svg viewBox="0 0 200 160"><path d="M100 20 C130 10 160 40 150 70 C180 90 160 130 120 125 C110 150 70 150 60 125 C20 130 10 90 45 70 C35 40 70 10 100 20Z" fill="${l}" stroke="${n}" stroke-width="2"/><circle cx="100" cy="80" r="34" fill="${n}"/><circle cx="100" cy="80" r="22" fill="none" stroke="${g}" stroke-width="3"/><circle cx="100" cy="80" r="10" fill="${g}"/><rect x="92" y="112" width="16" height="36" fill="${g}"/></svg>`,
-        bestekzakje: `<svg viewBox="0 0 200 160"><rect x="45" y="60" width="110" height="80" rx="4" fill="${l}" stroke="${n}" stroke-width="2"/><path d="M45 60 L100 100 L155 60" fill="${w}" stroke="${n}" stroke-width="2"/><rect x="92" y="30" width="6" height="70" rx="3" fill="${g}"/><rect x="82" y="30" width="26" height="12" rx="3" fill="${n}"/><rect x="112" y="30" width="6" height="58" rx="3" fill="${n}"/></svg>`,
-        ring: `<svg viewBox="0 0 200 160"><ellipse cx="100" cy="80" rx="48" ry="48" fill="none" stroke="${g}" stroke-width="10"/><rect x="40" y="66" width="120" height="28" rx="14" fill="${n}"/><rect x="40" y="72" width="120" height="4" fill="${w}" opacity="0.35"/></svg>`,
-        mijter: `<svg viewBox="0 0 200 160"><polygon points="100,15 55,140 145,140" fill="${n}"/><polygon points="100,15 100,140 145,140" fill="${g}" opacity="0.85"/><rect x="55" y="120" width="90" height="20" fill="${l}" stroke="${n}" stroke-width="1.5"/></svg>`,
-        kelk: `<svg viewBox="0 0 200 160"><path d="M55 30 L145 30 L120 120 L80 120 Z" fill="${n}"/><path d="M55 30 L145 30 L138 42 L62 42 Z" fill="${g}"/><rect x="88" y="120" width="24" height="18" fill="${n}"/><rect x="62" y="136" width="76" height="10" rx="4" fill="${g}"/></svg>`,
-        tent: `<svg viewBox="0 0 200 160"><polygon points="100,25 30,135 170,135" fill="${l}" stroke="${n}" stroke-width="2"/><polygon points="100,25 100,135 170,135" fill="${n}" opacity="0.85"/><line x1="30" y1="135" x2="170" y2="135" stroke="${g}" stroke-width="5"/></svg>`,
-        strik: `<svg viewBox="0 0 200 160"><polygon points="100,80 35,45 35,115" fill="${n}"/><polygon points="100,80 165,45 165,115" fill="${n}"/><circle cx="100" cy="80" r="12" fill="${g}"/><rect x="92" y="88" width="16" height="50" fill="${g}" opacity="0.8"/></svg>`,
-        boot: `<svg viewBox="0 0 200 160"><polygon points="100,20 100,100 150,100" fill="${g}"/><polygon points="95,20 95,100 50,100" fill="${l}" stroke="${n}" stroke-width="1.5"/><path d="M30 105 L170 105 L145 135 L55 135 Z" fill="${n}"/></svg>`,
-        vlinder: `<svg viewBox="0 0 200 160"><path d="M100 80 C60 30 20 30 30 70 C40 90 70 90 100 80Z" fill="${n}"/><path d="M100 80 C140 30 180 30 170 70 C160 90 130 90 100 80Z" fill="${n}"/><path d="M100 80 C70 120 35 120 45 100 C55 85 80 90 100 80Z" fill="${g}"/><path d="M100 80 C130 120 165 120 155 100 C145 85 120 90 100 80Z" fill="${g}"/><rect x="96" y="55" width="8" height="55" rx="4" fill="${n}"/></svg>`,
-        kaars: `<svg viewBox="0 0 200 160"><rect x="82" y="60" width="36" height="88" rx="6" fill="${l}" stroke="${n}" stroke-width="2"/><path d="M100 18 C120 40 120 58 100 62 C80 58 80 40 100 18Z" fill="${g}"/><line x1="82" y1="90" x2="118" y2="90" stroke="${n}" stroke-width="1.5"/><line x1="82" y1="120" x2="118" y2="120" stroke="${n}" stroke-width="1.5"/></svg>`
+    // ---------- Bouwstenen voor de tekeningen ----------
+    const stof = (p) => `<polygon class="sv-stof" points="${p}"/>`;
+    const mooi = (p) => `<polygon class="sv-mooi" points="${p}"/>`;
+    const lijn = (x1, y1, x2, y2) => `<line class="sv-lijn" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+    const pijl = (x1, y1, x2, y2, b) => {
+        b = b === undefined ? 30 : b;
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1;
+        const l = Math.hypot(dx, dy) || 1;
+        const cx = (mx - dy / l * b).toFixed(1), cy = (my + dx / l * b).toFixed(1);
+        return `<path class="sv-pijl" d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}"/>`;
+    };
+    const om = () => `<g class="sv-om" transform="translate(210 28)"><circle r="17"/><path d="M-9 -3 A9 9 0 0 1 8 -4"/><path d="M9 3 A9 9 0 0 1 -8 4"/></g>`;
+    const nr = (x, y, n) => `<g class="sv-nr"><circle cx="${x}" cy="${y}" r="8"/><text x="${x}" y="${y + 3.5}">${n}</text></g>`;
+    const bestek = (x, y1, y2) =>
+        `<g class="sv-bestek"><rect x="${x}" y="${y1}" width="6" height="${y2 - y1}" rx="3"/>` +
+        `<rect x="${x + 14}" y="${y1 + 14}" width="5" height="${y2 - y1 - 14}" rx="2.5"/>` +
+        `<rect x="${x + 11}" y="${y1}" width="11" height="16" rx="3"/>` +
+        `<path d="M${x + 13.5} ${y1 - 1}v7M${x + 16.5} ${y1 - 1}v7M${x + 19.5} ${y1 - 1}v7" class="sv-tand"/></g>`;
+    const bord = () => `<ellipse class="sv-bord" cx="120" cy="150" rx="96" ry="20"/><ellipse class="sv-bord-in" cx="120" cy="148" rx="66" ry="12"/>`;
+    const bordBoven = (cx, cy, r) => `<circle class="sv-bord" cx="${cx}" cy="${cy}" r="${r}"/><circle class="sv-bord-in" cx="${cx}" cy="${cy}" r="${r * 0.7}"/>`;
+    const svg = (...delen) => `<svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${delen.join("")}</svg>`;
+
+    // Veelgebruikte vormen
+    const VIERKANT = "50,20 190,20 190,160 50,160";
+    const RUIT = "120,15 195,90 120,165 45,90";
+    const RECHTHOEK = "50,55 190,55 190,125 50,125";
+    const KWART = "60,30 180,30 180,150 60,150";
+
+    // Stap die bij meerdere vouwen hetzelfde is: ruit -> driehoek (vouw onder)
+    const stapRuitDriehoek = {
+        titel: t("Driehoek vouwen", "Plier en triangle", "Fold a triangle"),
+        tekst: t(
+            "Leg het servet als ruit voor je, met een punt naar je toe. Vouw die onderste punt naar de bovenste punt. De vouw ligt nu onderaan.",
+            "Posez la serviette en losange, une pointe vers vous. Amenez cette pointe sur la pointe du haut. Le pli se trouve maintenant en bas.",
+            "Lay the napkin as a diamond, one point towards you. Fold that bottom point up to the top point. The fold is now at the bottom."
+        ),
+        beeld: svg(stof(RUIT), lijn(45, 90, 195, 90), pijl(120, 156, 120, 26, 45))
     };
 
+    // Stap: in vieren vouwen
+    const stapInVieren = {
+        titel: t("In vieren vouwen", "Plier en quatre", "Fold into quarters"),
+        tekst: t(
+            "Vouw het servet dubbel van onder naar boven (1). Vouw het daarna nog eens dubbel van links naar rechts (2). Je hebt nu een klein vierkant.",
+            "Pliez la serviette en deux du bas vers le haut (1), puis encore en deux de gauche à droite (2). Vous obtenez un petit carré.",
+            "Fold the napkin in half from bottom to top (1), then in half again from left to right (2). You now have a small square."
+        ),
+        beeld: svg(stof(VIERKANT), lijn(50, 90, 190, 90), lijn(120, 20, 120, 160),
+            pijl(85, 150, 85, 32, 30), nr(68, 148, 1), pijl(58, 50, 182, 50, -26), nr(180, 34, 2))
+    };
+
+    // ---------- De vouwen ----------
     window.SERVETVOUWEN = [
         {
-            id: "waaier", niveau: "basis", minuten: 1,
-            naam: { nl: "Waaier", fr: "Éventail", en: "Fan" },
-            kort: { nl: "Een klassieke waaier die rechtop op het bord of in het glas staat.", fr: "Un éventail classique qui tient debout sur l'assiette ou dans le verre.", en: "A classic fan that stands upright on the plate or in the glass." },
-            benodigd: { nl: "Servet van minimaal 40 × 40 cm, dun stof of papier", fr: "Serviette d'au moins 40 × 40 cm, tissu fin ou papier", en: "Napkin of at least 40 × 40 cm, thin fabric or paper" },
+            id: "rechthoek", niveau: "basis", minuten: 1,
+            naam: t("Klassieke rechthoek", "Rectangle classique", "Classic oblong"),
+            kort: t("De snelste vouw voor dagelijks gebruik: plat naast het bord, met de vork erop.",
+                "Le pliage le plus rapide au quotidien : à plat à côté de l'assiette, fourchette dessus.",
+                "The quickest everyday fold: flat beside the plate, with the fork on top."),
+            benodigd: t("Elk servet, stof of papier", "Toute serviette, tissu ou papier", "Any napkin, cloth or paper"),
             stappen: [
-                { titel: { nl: "Servet neerleggen", fr: "Serviette à plat", en: "Lay the napkin flat" }, tekst: { nl: "Leg het servet plat neer met de mooie kant naar beneden.", fr: "Posez la serviette à plat, le beau côté vers le bas.", en: "Lay the napkin flat with the nice side facing down." } },
-                { titel: { nl: "Harmonica vouwen", fr: "Plier en accordéon", en: "Fold like a concertina" }, tekst: { nl: "Vouw het servet in de lengte heen en weer in gelijke plooien van ongeveer 2 à 3 cm.", fr: "Pliez la serviette en longueur, en plis égaux d'environ 2 à 3 cm, comme un accordéon.", en: "Fold the napkin lengthwise back and forth in even pleats of about 2 to 3 cm." } },
-                { titel: { nl: "Midden vastpakken", fr: "Tenir le milieu", en: "Hold the middle" }, tekst: { nl: "Knijp het midden dicht en houd dat punt stevig vast met één hand.", fr: "Serrez le milieu et tenez fermement ce point d'une main.", en: "Pinch the middle closed and hold that point firmly with one hand." } },
-                { titel: { nl: "Uiteinden gelijk maken", fr: "Égaliser les bords", en: "Even out the edges" }, tekst: { nl: "Trek de onderste plooien recht, zodat de onderkant netjes gelijk loopt.", fr: "Redressez les plis du bas pour que le bord soit bien droit.", en: "Straighten the lower pleats so the bottom edge lines up." } },
-                { titel: { nl: "Uitspreiden", fr: "Déployer", en: "Spread out" }, tekst: { nl: "Spreid de bovenkant voorzichtig uit tot een waaier en zet hem rechtop op de voet.", fr: "Écartez doucement le haut en éventail et posez-le debout sur le pied.", en: "Gently fan out the top and stand it upright on its base." } }
+                {
+                    titel: t("Dubbel vouwen", "Plier en deux", "Fold in half"),
+                    tekst: t("Leg het servet plat neer. Vouw de onderkant naar de bovenkant.",
+                        "Posez la serviette à plat. Amenez le bord du bas sur le bord du haut.",
+                        "Lay the napkin flat. Fold the bottom edge up to the top edge."),
+                    beeld: svg(stof(VIERKANT), lijn(50, 90, 190, 90), pijl(120, 150, 120, 30, 40))
+                },
+                {
+                    titel: t("Nog eens dubbel", "Encore en deux", "Fold in half again"),
+                    tekst: t("Vouw de linkerkant naar de rechterkant. Je hebt nu een vierkant van een kwart.",
+                        "Amenez le côté gauche sur le côté droit. Vous avez un carré quatre fois plus petit.",
+                        "Fold the left side over to the right side. You now have a quarter-size square."),
+                    beeld: svg(stof(RECHTHOEK), lijn(120, 55, 120, 125), pijl(62, 90, 178, 90, -36))
+                },
+                {
+                    titel: t("In drieën vouwen", "Plier en trois", "Fold in thirds"),
+                    tekst: t("Vouw de linkerkant een derde naar binnen, en vouw de rechterkant daar overheen. Je krijgt een smalle strook.",
+                        "Rabattez le côté gauche d'un tiers, puis le côté droit par-dessus. Vous obtenez une bande étroite.",
+                        "Fold the left third in, then fold the right third over it. You get a narrow strip."),
+                    beeld: svg(stof("75,40 165,40 165,140 75,140"), lijn(105, 40, 105, 140), lijn(135, 40, 135, 140),
+                        pijl(80, 75, 128, 75, -22), pijl(160, 110, 112, 110, -22))
+                },
+                {
+                    titel: t("Klaarleggen", "Dresser", "Set the table"),
+                    tekst: t("Leg de strook links van het bord, met de open rand naar het bord toe. Leg de vork erop.",
+                        "Posez la bande à gauche de l'assiette, côté ouvert vers l'assiette. Posez la fourchette dessus.",
+                        "Place the strip to the left of the plate, open edge towards the plate. Put the fork on top."),
+                    beeld: null
+                }
             ],
-            tip: { nl: "Houd de plooien even breed; dan blijft de waaier mooi symmetrisch.", fr: "Des plis de même largeur donnent un éventail symétrique.", en: "Keep the pleats the same width for a symmetrical fan." },
-            resultaat: SVG.waaier
+            tip: t("Strijk elke vouw met de hand glad; scherpe vouwen ogen meteen verzorgd.",
+                "Lissez chaque pli à la main : des plis nets font tout de suite soigné.",
+                "Smooth every fold by hand; crisp folds look neat straight away."),
+            resultaat: svg(bordBoven(160, 92, 58), stof("38,30 82,30 82,154 38,154"), lijn(52, 30, 52, 154), bestek(50, 42, 140))
         },
         {
-            id: "roos", niveau: "gevorderd", minuten: 3,
-            naam: { nl: "Roos", fr: "Rose", en: "Rose" },
-            kort: { nl: "Een roos op een steel van opgerold servet, ideaal voor het bord van een gast.", fr: "Une rose sur une tige de serviette roulée, idéale sur l'assiette d'un invité.", en: "A rose on a stem of rolled napkin, ideal on a guest's plate." },
-            benodigd: { nl: "Vierkant servet van stof, niet te stijf gestreken", fr: "Serviette carrée en tissu, pas trop amidonnée", en: "Square cloth napkin, not too starched" },
+            id: "driehoek", niveau: "basis", minuten: 1,
+            naam: t("Driehoek", "Triangle", "Triangle"),
+            kort: t("Eenvoudig en strak op het bord. Ideaal als je veel tafels snel moet dekken.",
+                "Simple et net sur l'assiette. Idéal pour dresser beaucoup de tables vite.",
+                "Simple and tidy on the plate. Ideal when you need to set many tables quickly."),
+            benodigd: t("Vierkant servet, stof of papier", "Serviette carrée, tissu ou papier", "Square napkin, cloth or paper"),
             stappen: [
-                { titel: { nl: "Vierkant klaarleggen", fr: "Étendre en carré", en: "Lay it square" }, tekst: { nl: "Leg het servet vierkant voor je neer met de mooie kant naar boven.", fr: "Posez la serviette carrée devant vous, le beau côté vers le haut.", en: "Lay the napkin square in front of you, nice side up." } },
-                { titel: { nl: "Strak oprollen", fr: "Rouler serré", en: "Roll tightly" }, tekst: { nl: "Pak één punt vast en rol het servet strak op tot een lange, stevige worst.", fr: "Prenez un coin et roulez la serviette serré en un long boudin bien ferme.", en: "Grip one corner and roll the napkin tightly into a long, firm roll." } },
-                { titel: { nl: "Spiraal beginnen", fr: "Former la spirale", en: "Start the spiral" }, tekst: { nl: "Begin aan het uiteinde en draai de worst op zichzelf tot een spiraal. Houd die met één hand vast.", fr: "Commencez au bout et enroulez le boudin sur lui-même en spirale ; tenez-la d'une main.", en: "Start at the end and coil the roll around itself into a spiral; hold it with one hand." } },
-                { titel: { nl: "Losse einde wegwerken", fr: "Rentrer le bout", en: "Tuck the loose end" }, tekst: { nl: "Stop het losse einde onder de onderkant van de spiraal, zodat hij vastzit.", fr: "Glissez le bout libre sous la base de la spirale pour le fixer.", en: "Tuck the loose end under the base of the spiral so it stays put." } },
-                { titel: { nl: "Blaadjes vormen", fr: "Former les pétales", en: "Shape the petals" }, tekst: { nl: "Zet de roos rechtop en trek de buitenste lagen zachtjes naar buiten. Hoe meer je trekt, hoe opener de roos.", fr: "Posez la rose debout et tirez doucement les couches extérieures ; plus vous tirez, plus elle s'ouvre.", en: "Stand the rose upright and gently pull the outer layers outward; the more you pull, the more open it gets." } }
+                {
+                    titel: t("Diagonaal vouwen", "Plier en diagonale", "Fold diagonally"),
+                    tekst: t("Vouw de hoek linksonder naar de hoek rechtsboven. Je krijgt een grote driehoek.",
+                        "Amenez le coin en bas à gauche sur le coin en haut à droite. Vous obtenez un grand triangle.",
+                        "Fold the bottom-left corner to the top-right corner. You get a large triangle."),
+                    beeld: svg(stof(VIERKANT), lijn(50, 20, 190, 160), pijl(58, 152, 182, 28, 38))
+                },
+                {
+                    titel: t("Punt op punt", "Pointe sur pointe", "Point to point"),
+                    tekst: t("Vouw de driehoek nog eens dubbel: leg de linkerpunt op de onderste punt.",
+                        "Pliez encore le triangle en deux : amenez la pointe gauche sur la pointe du bas.",
+                        "Fold the triangle in half again: bring the left point down onto the bottom point."),
+                    beeld: svg(stof("50,20 190,20 190,160"), lijn(190, 20, 120, 90), pijl(60, 26, 184, 150, -40))
+                },
+                {
+                    titel: t("Op het bord leggen", "Poser sur l'assiette", "Place on the plate"),
+                    tekst: t("Leg de driehoek midden op het bord, met de lange zijde naar de gast.",
+                        "Posez le triangle au centre de l'assiette, le grand côté vers l'invité.",
+                        "Place the triangle in the centre of the plate, long side facing the guest."),
+                    beeld: null
+                }
             ],
-            tip: { nl: "Rol niet te los, dan valt de roos uit elkaar.", fr: "Ne roulez pas trop lâche, sinon la rose se défait.", en: "Don't roll too loosely or the rose will fall apart." },
-            resultaat: SVG.roos
+            tip: t("Leg alle driehoeken dezelfde kant op; aan een lange tafel valt dat direct op.",
+                "Orientez tous les triangles dans le même sens ; sur une longue table, cela se voit tout de suite.",
+                "Point all triangles the same way; on a long table it shows immediately."),
+            resultaat: svg(bordBoven(120, 90, 78), stof("70,118 170,118 120,58"), lijn(120, 58, 120, 118))
         },
         {
-            id: "bestekzakje", niveau: "basis", minuten: 1,
-            naam: { nl: "Bestekzakje", fr: "Pochette couverts", en: "Cutlery pouch" },
-            kort: { nl: "Een envelopje met het bestek erin, zodat het klaarligt voor de gast.", fr: "Une petite pochette contenant les couverts, prête pour l'invité.", en: "A little pouch with the cutlery inside, ready for the guest." },
-            benodigd: { nl: "Servet van minimaal 40 × 40 cm, bestek (vork, mes, lepel)", fr: "Serviette d'au moins 40 × 40 cm, couverts (fourchette, couteau, cuillère)", en: "Napkin of at least 40 × 40 cm, cutlery (fork, knife, spoon)" },
+            id: "bestekrol", niveau: "basis", minuten: 2,
+            naam: t("Bestekrol", "Rouleau à couverts", "Cutlery roll"),
+            kort: t("Mes en vork opgerold in het servet. Handig voor buffet, terras en grote groepen.",
+                "Couteau et fourchette roulés dans la serviette. Pratique pour buffet, terrasse et grands groupes.",
+                "Knife and fork rolled up in the napkin. Handy for buffets, terraces and large groups."),
+            benodigd: t("Servet van minstens 40 × 40 cm, mes en vork", "Serviette d'au moins 40 × 40 cm, couteau et fourchette", "Napkin of at least 40 × 40 cm, knife and fork"),
             stappen: [
-                { titel: { nl: "Ruit leggen", fr: "Poser en losange", en: "Set it as a diamond" }, tekst: { nl: "Leg het servet als ruit voor je neer, met één punt naar je toe.", fr: "Posez la serviette en losange, une pointe vers vous.", en: "Place the napkin as a diamond, one point towards you." } },
-                { titel: { nl: "Onderste punt omhoog", fr: "Replier la pointe du bas", en: "Fold the bottom point up" }, tekst: { nl: "Vouw de onderste punt omhoog tot ongeveer een derde van het servet.", fr: "Repliez la pointe du bas vers le haut, sur environ un tiers de la serviette.", en: "Fold the bottom point up to about a third of the napkin." } },
-                { titel: { nl: "Bestek neerleggen", fr: "Déposer les couverts", en: "Place the cutlery" }, tekst: { nl: "Leg het bestek op die omgevouwen rand, net boven het midden, met de steel naar buiten.", fr: "Posez les couverts sur ce rebord replié, juste au-dessus du milieu, manches vers l'extérieur.", en: "Lay the cutlery on that folded edge, just above the middle, handles outward." } },
-                { titel: { nl: "Zijkanten inslaan", fr: "Rabattre les côtés", en: "Fold in the sides" }, tekst: { nl: "Vouw de linker- en rechterpunt naar het midden, over het bestek heen.", fr: "Repliez les pointes gauche et droite vers le centre, par-dessus les couverts.", en: "Fold the left and right points to the middle, over the cutlery." } },
-                { titel: { nl: "Bovenste punt afsluiten", fr: "Fermer le haut", en: "Close the top" }, tekst: { nl: "Vouw de bovenste punt naar beneden over het geheel, keer het pakje om en leg het met de vouw naar beneden.", fr: "Repliez la pointe du haut sur le tout, retournez la pochette et posez-la pli vers le bas.", en: "Fold the top point down over everything, turn the pouch over and place it fold-side down." } }
+                {
+                    titel: t("Onderste punt omhoog", "Relever la pointe du bas", "Fold the bottom point up"),
+                    tekst: t("Leg het servet als ruit, met een punt naar je toe. Vouw die punt ongeveer een kwart omhoog.",
+                        "Posez la serviette en losange, une pointe vers vous. Relevez cette pointe d'environ un quart.",
+                        "Lay the napkin as a diamond, one point towards you. Fold that point up by about a quarter."),
+                    beeld: svg(stof(RUIT), lijn(80, 125, 160, 125), pijl(120, 160, 120, 98, -26))
+                },
+                {
+                    titel: t("Bestek neerleggen", "Poser les couverts", "Lay the cutlery"),
+                    tekst: t("Leg mes en vork samen in het midden, met de handvatten op de omgevouwen rand.",
+                        "Posez couteau et fourchette ensemble au milieu, manches sur le bord replié.",
+                        "Lay the knife and fork together in the middle, handles on the folded edge."),
+                    beeld: svg(stof("120,15 195,90 160,125 80,125 45,90"), mooi("80,125 160,125 120,85"), bestek(108, 42, 132))
+                },
+                {
+                    titel: t("Linkerkant over het bestek", "Côté gauche sur les couverts", "Left side over the cutlery"),
+                    tekst: t("Vouw de linkerpunt strak over het bestek heen.",
+                        "Rabattez la pointe gauche bien serrée par-dessus les couverts.",
+                        "Fold the left point tightly over the cutlery."),
+                    beeld: svg(stof("120,15 195,90 160,125 80,125 45,90"), mooi("80,125 160,125 120,85"), bestek(108, 42, 132),
+                        lijn(100, 35, 100, 125), pijl(52, 92, 118, 92, -28))
+                },
+                {
+                    titel: t("Strak oprollen", "Rouler serré", "Roll up tightly"),
+                    tekst: t("Rol het servet met het bestek erin strak op naar rechts, tot aan de punt.",
+                        "Roulez la serviette avec les couverts bien serrée vers la droite, jusqu'à la pointe.",
+                        "Roll the napkin with the cutlery tightly to the right, up to the point."),
+                    beeld: svg(stof("100,35 120,15 195,90 160,125 100,125"), mooi("100,35 100,125 135,125 135,60"),
+                        pijl(110, 145, 182, 145, 18), `<circle class="sv-rol" cx="104" cy="145" r="7"/>`)
+                },
+                {
+                    titel: t("Neerleggen", "Poser", "Place it"),
+                    tekst: t("Leg de rol met de naad naar onder op tafel, links van het bord of erop.",
+                        "Posez le rouleau couture en dessous, à gauche de l'assiette ou dessus.",
+                        "Place the roll seam-side down, to the left of the plate or on it."),
+                    beeld: null
+                }
             ],
-            tip: { nl: "Leg het bestek altijd op dezelfde manier, dan ziet elke gast hetzelfde pakje.", fr: "Placez toujours les couverts de la même façon pour que chaque pochette soit identique.", en: "Always place the cutlery the same way so every pouch looks identical." },
-            resultaat: SVG.bestekzakje
+            tip: t("Rol strak en houd het bestek recht: dan schuift er niets uit als je de rol oppakt.",
+                "Roulez serré et gardez les couverts bien droits : rien ne glisse quand on prend le rouleau.",
+                "Roll tightly and keep the cutlery straight so nothing slides out when the roll is picked up."),
+            resultaat: svg(bordBoven(150, 92, 62),
+                `<g transform="rotate(-8 70 92)"><rect class="sv-stof" x="54" y="30" width="34" height="124" rx="10"/><line class="sv-lijn" x1="54" y1="70" x2="88" y2="98"/>` +
+                `<rect class="sv-bestek-vlak" x="62" y="12" width="6" height="22" rx="3"/><rect class="sv-bestek-vlak" x="73" y="14" width="10" height="20" rx="3"/></g>`)
+        },
+        {
+            id: "bestekzakje", niveau: "basis", minuten: 2,
+            naam: t("Bestekzakje", "Pochette à couverts", "Cutlery pocket"),
+            kort: t("Een plat zakje met een schuine opening waar het bestek in steekt.",
+                "Une pochette plate avec une ouverture en biais où l'on glisse les couverts.",
+                "A flat pocket with a diagonal opening that holds the cutlery."),
+            benodigd: t("Servet van minstens 40 × 40 cm, bestek", "Serviette d'au moins 40 × 40 cm, couverts", "Napkin of at least 40 × 40 cm, cutlery"),
+            stappen: [
+                stapInVieren,
+                {
+                    titel: t("Bovenste laag schuin", "Couche du dessus en biais", "Top layer diagonally"),
+                    tekst: t("Leg het vierkant met de losse hoeken rechtsboven. Vouw alleen de bovenste laag schuin naar de hoek linksonder.",
+                        "Placez le carré avec les coins libres en haut à droite. Rabattez seulement la couche du dessus en biais vers le coin en bas à gauche.",
+                        "Place the square with the loose corners at the top right. Fold only the top layer diagonally to the bottom-left corner."),
+                    beeld: svg(stof(KWART), `<path class="sv-laag" d="M170 30 L180 40 M160 30 L180 50"/>`, lijn(60, 30, 180, 150), pijl(172, 38, 70, 140, 34))
+                },
+                {
+                    titel: t("Omdraaien", "Retourner", "Turn over"),
+                    tekst: t("Draai het hele servet om. De schuine vouw ligt nu aan de onderkant.",
+                        "Retournez toute la serviette. Le pli en biais se trouve maintenant en dessous.",
+                        "Turn the whole napkin over. The diagonal fold is now underneath."),
+                    beeld: svg(stof(KWART), om())
+                },
+                {
+                    titel: t("Zijkanten naar het midden", "Côtés vers le centre", "Sides to the centre"),
+                    tekst: t("Vouw de linkerkant een derde naar het midden en de rechterkant daar overheen.",
+                        "Rabattez le côté gauche d'un tiers vers le centre, puis le côté droit par-dessus.",
+                        "Fold the left third to the centre, then the right third over it."),
+                    beeld: svg(stof(KWART), lijn(100, 30, 100, 150), lijn(140, 30, 140, 150), pijl(66, 70, 128, 70, -24), pijl(174, 112, 112, 112, -24))
+                },
+                {
+                    titel: t("Terugdraaien en vullen", "Retourner et garnir", "Turn back and fill"),
+                    tekst: t("Draai het zakje weer om. Steek het bestek in de schuine opening aan de voorkant.",
+                        "Retournez la pochette. Glissez les couverts dans l'ouverture en biais, sur le devant.",
+                        "Turn the pocket back over. Slide the cutlery into the diagonal opening at the front."),
+                    beeld: null
+                }
+            ],
+            tip: t("Vouw de zijkanten precies even breed, dan ligt de schuine opening netjes in het midden.",
+                "Rabattez les côtés exactement de la même largeur pour que l'ouverture soit bien centrée.",
+                "Fold the sides exactly the same width so the diagonal opening sits neatly in the middle."),
+            resultaat: svg(stof("92,36 148,36 148,160 92,160"), bestek(108, 16, 120), mooi("92,92 148,64 148,160 92,160"), lijn(92, 92, 148, 64))
         },
         {
             id: "ring", niveau: "basis", minuten: 1,
-            naam: { nl: "Ring", fr: "Rond de serviette", en: "Napkin ring" },
-            kort: { nl: "Het servet rolt zich vast in de ring. Snel en goed voor grote aantallen.", fr: "La serviette se fixe dans le rond. Rapide et idéal pour de grands groupes.", en: "The napkin locks into the ring. Quick and great for large numbers." },
-            benodigd: { nl: "Servet en een servetring", fr: "Serviette et un rond de serviette", en: "Napkin and a napkin ring" },
+            naam: t("Rol met servetring", "Rouleau avec rond", "Roll with napkin ring"),
+            kort: t("Opgerold en vastgezet met een ring. Snel en mooi voor grote aantallen.",
+                "Roulée et tenue par un rond. Rapide et joli pour de grands nombres.",
+                "Rolled up and held with a ring. Quick and attractive for large numbers."),
+            benodigd: t("Servet en een servetring", "Serviette et rond de serviette", "Napkin and a napkin ring"),
             stappen: [
-                { titel: { nl: "Dubbel vouwen", fr: "Plier en deux, deux fois", en: "Fold in half twice" }, tekst: { nl: "Vouw het servet in de helft en nog eens in de helft, zodat je een vierkant krijgt.", fr: "Pliez la serviette en deux, puis encore en deux, pour obtenir un carré.", en: "Fold the napkin in half and again in half to make a square." } },
-                { titel: { nl: "Oprollen", fr: "Rouler", en: "Roll it up" }, tekst: { nl: "Rol het vierkant van één kant strak op tot een smalle rol.", fr: "Roulez le carré serré depuis un côté, en un rouleau étroit.", en: "Roll the square tightly from one side into a narrow roll." } },
-                { titel: { nl: "Door de ring steken", fr: "Passer dans le rond", en: "Pass through the ring" }, tekst: { nl: "Steek de rol door de servetring.", fr: "Passez le rouleau dans le rond.", en: "Push the roll through the napkin ring." } },
-                { titel: { nl: "Centreren", fr: "Centrer", en: "Centre it" }, tekst: { nl: "Schuif de ring naar het midden, zodat de gesloten zijde achter ligt.", fr: "Glissez le rond au centre, le côté fermé à l'arrière.", en: "Slide the ring to the middle, with the closed side at the back." } },
-                { titel: { nl: "Uiteinden gelijk trekken", fr: "Égaliser les pans", en: "Even out the ends" }, tekst: { nl: "Trek de twee uiteinden gelijk en zet het servet op het bord.", fr: "Égalisez les deux pans et posez la serviette sur l'assiette.", en: "Even out both ends and place the napkin on the plate." } }
+                stapInVieren,
+                {
+                    titel: t("Strak oprollen", "Rouler serré", "Roll up tightly"),
+                    tekst: t("Rol het vierkant vanaf de onderkant strak op tot een rol.",
+                        "Roulez le carré bien serré à partir du bas.",
+                        "Roll the square up tightly from the bottom edge."),
+                    beeld: svg(stof(KWART), pijl(150, 146, 150, 40, 26), `<rect class="sv-rol" x="60" y="140" width="120" height="14" rx="7"/>`)
+                },
+                {
+                    titel: t("Ring erom", "Passer le rond", "Add the ring"),
+                    tekst: t("Schuif de servetring over de rol tot precies in het midden.",
+                        "Glissez le rond sur le rouleau, exactement au milieu.",
+                        "Slide the napkin ring over the roll to exactly the middle."),
+                    beeld: svg(`<rect class="sv-stof" x="40" y="76" width="160" height="28" rx="14"/>`,
+                        `<ellipse class="sv-ring" cx="70" cy="90" rx="9" ry="20"/>`, pijl(80, 58, 118, 58, -14),
+                        `<ellipse class="sv-ring sv-ring-doel" cx="120" cy="90" rx="9" ry="20"/>`)
+                },
+                {
+                    titel: t("Op het bord", "Sur l'assiette", "On the plate"),
+                    tekst: t("Leg de rol op het bord met de naad naar onder.",
+                        "Posez le rouleau sur l'assiette, couture en dessous.",
+                        "Place the roll on the plate, seam-side down."),
+                    beeld: null
+                }
             ],
-            tip: { nl: "Strak oprollen voorkomt dat het servet in de ring verschuift.", fr: "Un roulage serré évite que la serviette glisse dans le rond.", en: "Rolling tightly stops the napkin shifting in the ring." },
-            resultaat: SVG.ring
+            tip: t("Een ring die te ruim zit, schuift weg. Rol dan iets dikker op.",
+                "Un rond trop large glisse : roulez alors un peu plus épais.",
+                "A ring that is too loose slips; roll a little thicker in that case."),
+            resultaat: svg(bordBoven(120, 90, 80), `<rect class="sv-stof" x="44" y="74" width="152" height="32" rx="16"/>`,
+                `<rect class="sv-ring-vlak" x="110" y="68" width="20" height="44" rx="6"/>`)
         },
         {
-            id: "mijter", niveau: "gevorderd", minuten: 3,
-            naam: { nl: "Bisschopsmijter", fr: "Mitre", en: "Bishop's mitre" },
-            kort: { nl: "Een hoge, spitse vorm die op het bord een feestelijke indruk maakt.", fr: "Une forme haute et pointue, très festive sur l'assiette.", en: "A tall, pointed shape that looks festive on the plate." },
-            benodigd: { nl: "Vierkant servet van stof, bij voorkeur iets stijver dan voor de waaier", fr: "Serviette carrée en tissu, de préférence un peu plus raide que pour l'éventail", en: "Square cloth napkin, preferably a bit stiffer than for the fan" },
+            id: "kaars", niveau: "basis", minuten: 2,
+            naam: t("Kaars", "Bougie", "Candle"),
+            kort: t("Een hoge, smalle vouw die rechtop staat. Geeft hoogte aan de tafel.",
+                "Un pliage haut et étroit qui tient debout. Donne de la hauteur à la table.",
+                "A tall, slim fold that stands upright. Adds height to the table."),
+            benodigd: t("Vierkant servet van stof, niet te dun", "Serviette carrée en tissu, pas trop fine", "Square cloth napkin, not too thin"),
             stappen: [
-                { titel: { nl: "Driehoek vouwen", fr: "Plier en triangle", en: "Fold a triangle" }, tekst: { nl: "Vouw het servet diagonaal dubbel tot een driehoek, met de punt naar boven.", fr: "Pliez la serviette en diagonale pour former un triangle, pointe vers le haut.", en: "Fold the napkin diagonally in half to a triangle, point upwards." } },
-                { titel: { nl: "Onderhoeken optrekken", fr: "Relever les coins du bas", en: "Lift the bottom corners" }, tekst: { nl: "Vouw de twee onderste hoeken omhoog naar de bovenste punt, zodat er een ruit ontstaat.", fr: "Repliez les deux coins du bas vers la pointe du haut pour former un losange.", en: "Fold the two bottom corners up to the top point to form a diamond." } },
-                { titel: { nl: "Onderrand opvouwen", fr: "Replier le bas", en: "Fold the bottom edge" }, tekst: { nl: "Vouw de onderste rand ongeveer een derde omhoog.", fr: "Repliez le bord du bas vers le haut, sur environ un tiers.", en: "Fold the bottom edge up by about a third." } },
-                { titel: { nl: "Omdraaien", fr: "Retourner", en: "Turn over" }, tekst: { nl: "Draai het servet om, zodat de opgevouwen rand onderaan zit.", fr: "Retournez la serviette, le rebord replié en bas.", en: "Turn the napkin over so the folded edge is at the bottom." } },
-                { titel: { nl: "Zijkanten invouwen", fr: "Rabattre les côtés", en: "Fold in the sides" }, tekst: { nl: "Vouw de linker- en rechterzijde naar het midden, zodat de wanden van de mijter ontstaan.", fr: "Repliez les côtés gauche et droit vers le centre pour former les parois de la mitre.", en: "Fold the left and right sides to the middle to form the mitre's walls." } },
-                { titel: { nl: "Punt openen", fr: "Ouvrir la pointe", en: "Open the tip" }, tekst: { nl: "Zet de mijter rechtop en open de bovenkant tot een punt.", fr: "Posez la mitre debout et ouvrez le haut en pointe.", en: "Stand the mitre upright and open the top into a point." } }
+                stapRuitDriehoek,
+                {
+                    titel: t("Rand omvouwen", "Replier le bord", "Fold up a cuff"),
+                    tekst: t("Vouw de lange onderrand ongeveer 3 cm omhoog.",
+                        "Repliez le grand bord du bas d'environ 3 cm.",
+                        "Fold the long bottom edge up by about 3 cm."),
+                    beeld: svg(stof("40,150 200,150 120,70"), lijn(55, 135, 185, 135), pijl(150, 149, 150, 108, -22))
+                },
+                {
+                    titel: t("Omdraaien", "Retourner", "Turn over"),
+                    tekst: t("Draai het servet om. De omgevouwen rand ligt nu achter.",
+                        "Retournez la serviette. Le bord replié est maintenant derrière.",
+                        "Turn the napkin over. The cuff is now at the back."),
+                    beeld: svg(stof("55,135 185,135 120,70"), om())
+                },
+                {
+                    titel: t("Strak oprollen", "Rouler serré", "Roll tightly"),
+                    tekst: t("Rol het servet vanaf links strak op naar rechts. Houd de onderkant mooi gelijk.",
+                        "Roulez la serviette bien serrée de gauche à droite. Gardez le bas bien droit.",
+                        "Roll the napkin tightly from left to right. Keep the bottom edge even."),
+                    beeld: svg(stof("55,135 185,135 120,70"), `<rect class="sv-rol" x="56" y="98" width="14" height="37" rx="7"/>`, pijl(76, 122, 178, 122, -24))
+                },
+                {
+                    titel: t("Vastzetten en rechtzetten", "Fixer et dresser", "Tuck and stand up"),
+                    tekst: t("Stop het laatste puntje in de rand onderaan. Zet de kaars rechtop op het bord.",
+                        "Glissez la dernière pointe dans le bord du bas. Posez la bougie debout sur l'assiette.",
+                        "Tuck the last point into the cuff at the bottom. Stand the candle upright on the plate."),
+                    beeld: null
+                }
             ],
-            tip: { nl: "Oefen eerst met een proefservet voordat je hem op de dag zelf gebruikt.", fr: "Entraînez-vous d'abord avec une serviette d'essai avant le service.", en: "Practise with a test napkin before using it on the day." },
-            resultaat: SVG.mijter
+            tip: t("Rol strakker dan je denkt: een losse rol zakt in elkaar zodra je hem rechtop zet.",
+                "Roulez plus serré que vous ne le pensez : un rouleau lâche s'affaisse dès qu'on le dresse.",
+                "Roll tighter than you think: a loose roll collapses as soon as you stand it up."),
+            resultaat: svg(bord(), `<rect class="sv-stof" x="102" y="38" width="36" height="110" rx="6"/>`,
+                `<path class="sv-lijn-vast" d="M102 70 L138 58 M102 100 L138 88 M102 130 L138 118"/>`,
+                `<rect class="sv-mooi" x="100" y="132" width="40" height="16" rx="3"/>`, `<path class="sv-mooi" d="M138 40 L150 18 L126 38 Z"/>`)
         },
         {
-            id: "kelk", niveau: "basis", minuten: 1,
-            naam: { nl: "Kelk", fr: "Calice", en: "Goblet" },
-            kort: { nl: "Een kleine beker die rechtop staat, geschikt voor brood of een kleine bijlage.", fr: "Un petit gobelet tenant debout, pour le pain ou un petit accompagnement.", en: "A small cup that stands upright, suitable for bread or a small side." },
-            benodigd: { nl: "Vierkant servet van minimaal 40 × 40 cm", fr: "Serviette carrée d'au moins 40 × 40 cm", en: "Square napkin of at least 40 × 40 cm" },
+            id: "piramide", niveau: "basis", minuten: 2,
+            naam: t("Piramide", "Pyramide", "Pyramid"),
+            kort: t("Een stevige piramide die rechtop op het bord staat.",
+                "Une pyramide stable qui tient debout sur l'assiette.",
+                "A sturdy pyramid that stands upright on the plate."),
+            benodigd: t("Vierkant servet van stof, liefst licht gesteven", "Serviette carrée en tissu, de préférence légèrement amidonnée", "Square cloth napkin, preferably lightly starched"),
             stappen: [
-                { titel: { nl: "Driehoek vouwen", fr: "Plier en triangle", en: "Fold a triangle" }, tekst: { nl: "Vouw het vierkante servet diagonaal dubbel tot een driehoek.", fr: "Pliez la serviette carrée en diagonale pour former un triangle.", en: "Fold the square napkin diagonally in half to a triangle." } },
-                { titel: { nl: "Onderhoeken naar de punt", fr: "Relever les coins", en: "Lift the corners" }, tekst: { nl: "Vouw de twee onderste hoeken omhoog naar de bovenste punt, zodat er een ruit ontstaat.", fr: "Repliez les deux coins du bas vers la pointe du haut pour former un losange.", en: "Fold the two bottom corners up to the top point to form a diamond." } },
-                { titel: { nl: "Onderrand omhoog", fr: "Replier le bas", en: "Fold the bottom up" }, tekst: { nl: "Vouw de onderste rand ongeveer 2 cm omhoog.", fr: "Repliez le bord du bas d'environ 2 cm.", en: "Fold the bottom edge up about 2 cm." } },
-                { titel: { nl: "Omdraaien en oprollen", fr: "Retourner et rouler", en: "Turn and roll" }, tekst: { nl: "Draai het servet om en rol de onderkant losjes op tot een kegel.", fr: "Retournez la serviette et roulez le bas, sans serrer, en cône.", en: "Turn the napkin over and loosely roll the bottom into a cone." } },
-                { titel: { nl: "Rechtzetten", fr: "Redresser", en: "Stand upright" }, tekst: { nl: "Zet de kelk rechtop en open de bovenkant iets, zodat er een kom ontstaat.", fr: "Posez le calice debout et ouvrez légèrement le haut pour former une coupe.", en: "Stand the goblet upright and open the top slightly to form a bowl." } }
+                stapRuitDriehoek,
+                {
+                    titel: t("Hoeken naar de top", "Coins vers le sommet", "Corners to the top"),
+                    tekst: t("Vouw de linker- en rechterhoek omhoog naar de bovenste punt. Je krijgt een vierkant op zijn punt.",
+                        "Relevez les coins gauche et droit jusqu'à la pointe du haut. Vous obtenez un carré posé sur sa pointe.",
+                        "Fold the left and right corners up to the top point. You get a square standing on its point."),
+                    beeld: svg(stof("40,140 200,140 120,60"), lijn(120, 140, 80, 100), lijn(120, 140, 160, 100),
+                        pijl(48, 134, 112, 66, -30), pijl(192, 134, 128, 66, 30))
+                },
+                {
+                    titel: t("Omdraaien", "Retourner", "Turn over"),
+                    tekst: t("Draai het servet om.", "Retournez la serviette.", "Turn the napkin over."),
+                    beeld: svg(stof("120,60 160,100 120,140 80,100"), lijn(120, 60, 120, 140), om())
+                },
+                {
+                    titel: t("Punt op punt", "Pointe sur pointe", "Point to point"),
+                    tekst: t("Vouw de onderste punt naar de bovenste punt. Je hebt weer een driehoek.",
+                        "Amenez la pointe du bas sur la pointe du haut. Vous retrouvez un triangle.",
+                        "Fold the bottom point up to the top point. You have a triangle again."),
+                    beeld: svg(stof("120,60 160,100 120,140 80,100"), lijn(80, 100, 160, 100), pijl(132, 134, 132, 66, -24))
+                },
+                {
+                    titel: t("Rechtzetten", "Dresser", "Stand it up"),
+                    tekst: t("Pak de driehoek in het midden van de lange zijde op en vouw hem licht dubbel. Zet hem rechtop: de piramide staat op twee voeten.",
+                        "Prenez le triangle au milieu du grand côté et pliez-le légèrement en deux. Posez-le debout : la pyramide tient sur deux pieds.",
+                        "Pick the triangle up at the middle of the long side and fold it slightly in half. Stand it up: the pyramid rests on two feet."),
+                    beeld: null
+                }
             ],
-            tip: { nl: "Hoe losser je oprolt, hoe breder de kelk.", fr: "Plus le roulage est lâche, plus le calice est large.", en: "The looser the roll, the wider the goblet." },
-            resultaat: SVG.kelk
+            tip: t("Druk de middenvouw goed aan, dan blijft de piramide de hele avond staan.",
+                "Marquez bien le pli central : la pyramide tiendra toute la soirée.",
+                "Press the centre fold firmly and the pyramid will stay up all evening."),
+            resultaat: svg(bord(), `<polygon class="sv-stof" points="120,30 66,146 120,132"/>`, `<polygon class="sv-mooi" points="120,30 120,132 174,146"/>`)
         },
         {
-            id: "tent", niveau: "basis", minuten: 1,
-            naam: { nl: "Tent", fr: "Chapiteau", en: "Tent" },
-            kort: { nl: "Een simpele, stevige driehoek die je snel voor veel gasten maakt.", fr: "Un triangle simple et stable, rapide à faire pour beaucoup d'invités.", en: "A simple, sturdy triangle you can make quickly for many guests." },
-            benodigd: { nl: "Vierkant servet van minimaal 40 × 40 cm", fr: "Serviette carrée d'au moins 40 × 40 cm", en: "Square napkin of at least 40 × 40 cm" },
+            id: "waaier-glas", niveau: "basis", minuten: 2,
+            naam: t("Waaier in het glas", "Éventail dans le verre", "Fan in a glass"),
+            kort: t("Een geplooide waaier die uit het glas komt. Feestelijk en snel.",
+                "Un éventail plissé qui sort du verre. Festif et rapide.",
+                "A pleated fan rising out of the glass. Festive and quick."),
+            benodigd: t("Servet en een glas (wijn- of waterglas)", "Serviette et un verre (à vin ou à eau)", "Napkin and a glass (wine or water)"),
             stappen: [
-                { titel: { nl: "Vierkant leggen", fr: "Étendre en carré", en: "Lay it square" }, tekst: { nl: "Leg het servet vierkant voor je neer.", fr: "Posez la serviette carrée devant vous.", en: "Lay the napkin square in front of you." } },
-                { titel: { nl: "Diagonaal vouwen", fr: "Plier en diagonale", en: "Fold diagonally" }, tekst: { nl: "Vouw het servet diagonaal dubbel tot een driehoek, met de dubbele vouw boven.", fr: "Pliez en diagonale pour former un triangle, le pli double en haut.", en: "Fold diagonally to a triangle with the double fold at the top." } },
-                { titel: { nl: "Rand strak strijken", fr: "Lisser le pli", en: "Smooth the fold" }, tekst: { nl: "Strijk de vouw glad met je handen, zodat hij scherp is.", fr: "Lissez le pli avec les mains pour qu'il soit net.", en: "Smooth the fold with your hands so it's crisp." } },
-                { titel: { nl: "Zijden openen", fr: "Ouvrir les côtés", en: "Open the sides" }, tekst: { nl: "Pak de onderkant van de driehoek vast en open de twee zijden iets, zodat hij rechtop komt te staan.", fr: "Tenez le bas du triangle et écartez légèrement les deux côtés pour qu'il tienne debout.", en: "Hold the bottom of the triangle and open the two sides slightly so it stands upright." } },
-                { titel: { nl: "Neerzetten", fr: "Poser", en: "Place it" }, tekst: { nl: "Zet de tent op het bord met de dubbele vouw boven, zodat de voorkant naar de gast wijst.", fr: "Posez la tente sur l'assiette, le pli double vers le haut, face à l'invité.", en: "Place the tent on the plate with the double fold at the top, facing the guest." } }
+                {
+                    titel: t("Dubbel vouwen", "Plier en deux", "Fold in half"),
+                    tekst: t("Vouw het servet dubbel tot een rechthoek.", "Pliez la serviette en deux en rectangle.", "Fold the napkin in half into a rectangle."),
+                    beeld: svg(stof(VIERKANT), lijn(50, 90, 190, 90), pijl(120, 150, 120, 30, 40))
+                },
+                {
+                    titel: t("Harmonica plooien", "Plisser en accordéon", "Pleat like a concertina"),
+                    tekst: t("Plooi de rechthoek over de hele lengte heen en weer, in plooien van 2 à 3 cm.",
+                        "Plissez le rectangle sur toute la longueur, en plis de 2 à 3 cm.",
+                        "Pleat the rectangle back and forth along its whole length, in pleats of 2 to 3 cm."),
+                    beeld: svg(stof(RECHTHOEK), [70, 90, 110, 130, 150, 170].map((x) => lijn(x, 55, x, 125)).join(""),
+                        `<path class="sv-zigzag" d="M50 150 L70 140 L90 150 L110 140 L130 150 L150 140 L170 150 L190 140"/>`)
+                },
+                {
+                    titel: t("Dubbel vouwen", "Plier en deux", "Fold in half"),
+                    tekst: t("Druk de plooien samen en vouw de strook in het midden dubbel.",
+                        "Serrez les plis et pliez la bande en deux au milieu.",
+                        "Press the pleats together and fold the strip in half in the middle."),
+                    beeld: svg(`<rect class="sv-stof" x="108" y="20" width="24" height="140" rx="3"/>`,
+                        [40, 60, 80, 100, 120, 140].map((y) => `<line class="sv-lijn-vast" x1="108" y1="${y}" x2="132" y2="${y}"/>`).join(""),
+                        lijn(96, 90, 144, 90), pijl(140, 150, 140, 30, -30))
+                },
+                {
+                    titel: t("In het glas", "Dans le verre", "Into the glass"),
+                    tekst: t("Zet de vouw onderaan in het glas en spreid de plooien bovenaan uit.",
+                        "Placez le pli en bas dans le verre et écartez les plis en haut.",
+                        "Put the folded end into the glass and spread the pleats at the top."),
+                    beeld: null
+                }
             ],
-            tip: { nl: "Vouw de onderrand een tweede keer om; dan staat hij steviger op een gladde tafel.", fr: "Repliez le bas une seconde fois pour qu'il tienne mieux sur une table lisse.", en: "Fold the bottom edge over a second time so it stands more firmly on a smooth table." },
-            resultaat: SVG.tent
+            tip: t("Gebruik een glas met een smalle opening; dan blijft de waaier mooi bij elkaar.",
+                "Choisissez un verre à ouverture étroite : l'éventail reste bien groupé.",
+                "Use a glass with a narrow opening so the fan stays nicely together."),
+            resultaat: svg(`<g transform="translate(120 104)">${[-50, -33, -16, 0, 16, 33, 50].map((a, i) => `<rect class="${i % 2 ? "sv-mooi" : "sv-stof"}" x="-7" y="-86" width="14" height="86" rx="3" transform="rotate(${a})"/>`).join("")}</g>`,
+                `<path class="sv-glas" d="M92 96 L148 96 L140 132 Q120 142 100 132 Z"/><path class="sv-glas" d="M120 140 L120 160 M100 162 L140 162"/>`)
         },
         {
-            id: "strik", niveau: "basis", minuten: 2,
-            naam: { nl: "Strik", fr: "Nœud", en: "Bow" },
-            kort: { nl: "Een strik om een glas of op een bord, voor een feestelijke tafel.", fr: "Un nœud autour d'un verre ou sur une assiette, pour une table festive.", en: "A bow around a glass or on a plate, for a festive table." },
-            benodigd: { nl: "Vierkant servet van stof, plus een smal strookje of een servetring", fr: "Serviette carrée en tissu, plus une bande étroite ou un rond", en: "Square cloth napkin, plus a narrow strip or a napkin ring" },
+            id: "waaier", niveau: "gevorderd", minuten: 3,
+            naam: t("Staande waaier", "Éventail debout", "Standing fan"),
+            kort: t("De klassieke waaier die op het bord op een eigen voetje staat.",
+                "L'éventail classique qui tient debout sur l'assiette grâce à son pied.",
+                "The classic fan that stands on its own little foot on the plate."),
+            benodigd: t("Vierkant servet van stof, licht gesteven", "Serviette carrée en tissu, légèrement amidonnée", "Square cloth napkin, lightly starched"),
             stappen: [
-                { titel: { nl: "Harmonica vouwen", fr: "Plier en accordéon", en: "Fold like a concertina" }, tekst: { nl: "Vouw het servet in smalle, gelijke plooien heen en weer, net als bij de waaier.", fr: "Pliez la serviette en plis étroits et égaux, comme pour l'éventail.", en: "Fold the napkin in narrow, even pleats back and forth, as for the fan." } },
-                { titel: { nl: "Midden vastpakken", fr: "Tenir le milieu", en: "Hold the middle" }, tekst: { nl: "Knijp het midden van de harmonica dicht en houd het vast.", fr: "Serrez le milieu de l'accordéon et tenez-le.", en: "Pinch the middle of the concertina closed and hold it." } },
-                { titel: { nl: "Strookje omheen", fr: "Bande autour", en: "Wrap a strip" }, tekst: { nl: "Wikkel een smal strookje of een servetuiteinde één keer om het midden.", fr: "Enroulez une bande étroite, ou un bout de serviette, une fois autour du milieu.", en: "Wrap a narrow strip or a napkin end once around the middle." } },
-                { titel: { nl: "Vastzetten", fr: "Fixer", en: "Secure it" }, tekst: { nl: "Draai het strookje aan de achterkant vast, zodat het midden blijft zitten.", fr: "Fixez la bande à l'arrière pour que le centre tienne.", en: "Secure the strip at the back so the middle stays in place." } },
-                { titel: { nl: "Strik afwerken", fr: "Finir le nœud", en: "Finish the bow" }, tekst: { nl: "Spreid de twee lussen aan de voorkant en trek de uiteinden gelijk.", fr: "Écartez les deux boucles devant et égalisez les extrémités.", en: "Spread the two loops at the front and even out the ends." } }
+                {
+                    titel: t("Dubbel vouwen", "Plier en deux", "Fold in half"),
+                    tekst: t("Vouw de bovenkant naar de onderkant. Je hebt een rechthoek.",
+                        "Amenez le haut sur le bas. Vous avez un rectangle.",
+                        "Fold the top edge down to the bottom edge. You have a rectangle."),
+                    beeld: svg(stof(VIERKANT), lijn(50, 90, 190, 90), pijl(120, 30, 120, 150, 40))
+                },
+                {
+                    titel: t("Twee derde plooien", "Plisser les deux tiers", "Pleat two thirds"),
+                    tekst: t("Plooi vanaf de linker korte kant ongeveer twee derde als een harmonica, in plooien van 2,5 cm. Laat het laatste derde plat.",
+                        "En partant du petit côté gauche, plissez environ les deux tiers en accordéon, plis de 2,5 cm. Laissez le dernier tiers à plat.",
+                        "Starting from the short left side, pleat about two thirds like a concertina, in 2.5 cm pleats. Leave the last third flat."),
+                    beeld: svg(stof(RECHTHOEK), [65, 80, 95, 110, 125, 140].map((x) => lijn(x, 55, x, 125)).join(""),
+                        `<path class="sv-zigzag" d="M50 145 L65 137 L80 145 L95 137 L110 145 L125 137 L140 145"/>`,
+                        `<path class="sv-maat" d="M142 145 H190"/>`)
+                },
+                {
+                    titel: t("In de lengte dubbel", "Plier en deux dans la longueur", "Fold in half lengthwise"),
+                    tekst: t("Vouw het geheel in de lengte dubbel, met de plooien aan de buitenkant.",
+                        "Pliez le tout en deux dans la longueur, plis à l'extérieur.",
+                        "Fold the whole thing in half lengthwise, with the pleats on the outside."),
+                    beeld: svg(`<rect class="sv-stof" x="60" y="40" width="30" height="100" rx="3"/>`,
+                        [55, 70, 85, 100, 115, 130].map((y) => `<line class="sv-lijn-vast" x1="60" y1="${y}" x2="90" y2="${y}"/>`).join(""),
+                        stof("90,40 160,40 160,140 90,140"), lijn(50, 90, 170, 90), pijl(175, 135, 175, 45, 22))
+                },
+                {
+                    titel: t("Voetje vouwen", "Former le pied", "Make the foot"),
+                    tekst: t("Vouw het platte deel schuin naar beneden en stop het onder de plooien. Dit is het voetje.",
+                        "Rabattez la partie plate en biais vers le bas et glissez-la sous les plis. C'est le pied.",
+                        "Fold the flat part diagonally down and tuck it under the pleats. This is the foot."),
+                    beeld: svg(`<rect class="sv-stof" x="60" y="90" width="30" height="50" rx="3"/>`,
+                        [100, 112, 124].map((y) => `<line class="sv-lijn-vast" x1="60" y1="${y}" x2="90" y2="${y}"/>`).join(""),
+                        stof("90,90 160,90 160,140 90,140"), lijn(90, 90, 140, 140), pijl(156, 96, 102, 134, 22))
+                },
+                {
+                    titel: t("Rechtzetten", "Dresser", "Stand it up"),
+                    tekst: t("Zet de waaier op het voetje en laat los. De plooien vallen vanzelf open.",
+                        "Posez l'éventail sur son pied et lâchez : les plis s'ouvrent tout seuls.",
+                        "Stand the fan on its foot and let go. The pleats open by themselves."),
+                    beeld: null
+                }
             ],
-            tip: { nl: "Neem stof met wat body; dun papier zakt snel door.", fr: "Un tissu un peu ferme tient mieux ; le papier fin s'affaisse vite.", en: "Use fabric with some body; thin paper sags quickly." },
-            resultaat: SVG.strik
+            tip: t("Lukt het niet om te blijven staan? Maak de plooien iets smaller en druk het voetje steviger aan.",
+                "Il ne tient pas debout ? Faites des plis un peu plus étroits et appuyez mieux sur le pied.",
+                "Won't stay up? Make the pleats a little narrower and press the foot more firmly."),
+            resultaat: svg(bord(), `<g transform="translate(110 144)">${[-70, -56, -42, -28, -14, 0].map((a, i) => `<rect class="${i % 2 ? "sv-mooi" : "sv-stof"}" x="-6" y="-100" width="12" height="100" rx="3" transform="rotate(${a})"/>`).join("")}</g>`,
+                `<polygon class="sv-stof" points="110,144 150,144 116,60"/>`)
         },
         {
-            id: "boot", niveau: "gevorderd", minuten: 3,
-            naam: { nl: "Boot", fr: "Bateau", en: "Boat" },
-            kort: { nl: "Een scheepje dat op het bord ligt, leuk bij een thema-tafel.", fr: "Un petit bateau posé sur l'assiette, idéal pour une table à thème.", en: "A little boat on the plate, fun for a themed table." },
-            benodigd: { nl: "Vierkant servet van stof of papier", fr: "Serviette carrée en tissu ou en papier", en: "Square napkin of cloth or paper" },
+            id: "bisschopsmuts", niveau: "gevorderd", minuten: 4,
+            naam: t("Bisschopsmuts", "Mitre", "Bishop's hat"),
+            kort: t("Dé klassieker van het restaurant: een hoge muts die rond op het bord staat.",
+                "LE classique du restaurant : une haute mitre qui se tient en rond sur l'assiette.",
+                "The restaurant classic: a tall hat that stands in a round shape on the plate."),
+            benodigd: t("Vierkant servet van stof, gesteven (papier is te slap)", "Serviette carrée en tissu, amidonnée (le papier est trop mou)", "Square cloth napkin, starched (paper is too limp)"),
             stappen: [
-                { titel: { nl: "Dubbel vouwen", fr: "Plier en deux", en: "Fold in half" }, tekst: { nl: "Vouw het servet in de helft tot een rechthoek, met de vouw naar boven.", fr: "Pliez en deux pour former un rectangle, le pli en haut.", en: "Fold in half to a rectangle, fold at the top." } },
-                { titel: { nl: "Bovenhoeken naar het midden", fr: "Coins du haut vers le centre", en: "Top corners to the centre" }, tekst: { nl: "Vouw de twee bovenste hoeken naar de middenvouw, zodat aan de bovenkant een punt ontstaat.", fr: "Repliez les deux coins du haut vers le pli central pour former une pointe.", en: "Fold the two top corners to the centre fold so a point forms at the top." } },
-                { titel: { nl: "Onderrand omhoog", fr: "Replier le bas", en: "Fold the bottom up" }, tekst: { nl: "Vouw de onderste rand ongeveer een derde omhoog.", fr: "Repliez le bas sur environ un tiers.", en: "Fold the bottom edge up by about a third." } },
-                { titel: { nl: "Omdraaien", fr: "Retourner", en: "Turn over" }, tekst: { nl: "Draai het servet om. De punt blijft bovenaan.", fr: "Retournez la serviette ; la pointe reste en haut.", en: "Turn the napkin over; the point stays at the top." } },
-                { titel: { nl: "Boot openen", fr: "Ouvrir le bateau", en: "Open the boat" }, tekst: { nl: "Open het servet aan de onderkant en druk de zijkanten naar buiten, zodat een romp ontstaat.", fr: "Ouvrez le bas et écartez les côtés vers l'extérieur pour former la coque.", en: "Open the bottom and push the sides outward to form a hull." } },
-                { titel: { nl: "Neerzetten", fr: "Poser", en: "Set it down" }, tekst: { nl: "Zet de boot op het bord met de punt naar voren.", fr: "Posez le bateau sur l'assiette, la pointe vers l'avant.", en: "Place the boat on the plate with the point facing forward." } }
+                {
+                    titel: t("Dubbel vouwen", "Plier en deux", "Fold in half"),
+                    tekst: t("Vouw de bovenkant naar de onderkant. De gesloten vouw ligt boven.",
+                        "Amenez le haut sur le bas. Le pli fermé est en haut.",
+                        "Fold the top edge down to the bottom edge. The closed fold is at the top."),
+                    beeld: svg(stof(VIERKANT), lijn(50, 90, 190, 90), pijl(120, 30, 120, 150, 40))
+                },
+                {
+                    titel: t("Twee hoeken schuin", "Deux coins en biais", "Two corners diagonally"),
+                    tekst: t("Vouw de hoek rechtsboven naar het midden van de onderrand (1). Vouw de hoek linksonder naar het midden van de bovenrand (2).",
+                        "Amenez le coin en haut à droite au milieu du bord du bas (1). Amenez le coin en bas à gauche au milieu du bord du haut (2).",
+                        "Fold the top-right corner to the middle of the bottom edge (1). Fold the bottom-left corner to the middle of the top edge (2)."),
+                    beeld: svg(stof(RECHTHOEK), lijn(120, 55, 190, 125), lijn(50, 55, 120, 125),
+                        pijl(184, 60, 126, 120, 22), nr(196, 50, 1), pijl(56, 120, 114, 60, 22), nr(44, 132, 2))
+                },
+                {
+                    titel: t("Omdraaien", "Retourner", "Turn over"),
+                    tekst: t("Draai het servet om. Houd de lange kanten horizontaal.",
+                        "Retournez la serviette en gardant les grands côtés à l'horizontale.",
+                        "Turn the napkin over, keeping the long edges horizontal."),
+                    beeld: svg(stof("120,55 190,55 120,125 50,125"), om())
+                },
+                {
+                    titel: t("Onderrand omhoog", "Relever le bas", "Bottom edge up"),
+                    tekst: t("Vouw de onderrand omhoog tot de bovenrand. Laat de driehoek die achter vastzit naar beneden uitsteken.",
+                        "Relevez le bord du bas jusqu'au bord du haut. Laissez dépasser vers le bas le triangle coincé derrière.",
+                        "Fold the bottom edge up to the top edge. Let the triangle trapped behind stick out downwards."),
+                    beeld: svg(stof("120,55 190,55 120,125 50,125"), lijn(85, 90, 155, 90), pijl(100, 120, 100, 62, -24))
+                },
+                {
+                    titel: t("Rechts in de zak", "Droite dans la poche", "Right into the pocket"),
+                    tekst: t("Draai om. Vouw de rechterkant naar links en stop de punt in de zak van de linkerdriehoek.",
+                        "Retournez. Rabattez le côté droit vers la gauche et glissez la pointe dans la poche du triangle gauche.",
+                        "Turn over. Fold the right side to the left and tuck its point into the pocket of the left triangle."),
+                    beeld: svg(stof("50,70 190,70 190,110 50,110"), stof("50,70 95,70 50,28"), stof("145,110 190,110 190,152"),
+                        lijn(120, 70, 120, 110), pijl(182, 90, 70, 90, -32), om())
+                },
+                {
+                    titel: t("Links in de zak", "Gauche dans la poche", "Left into the pocket"),
+                    tekst: t("Draai weer om en doe hetzelfde met de andere kant: linkerkant naar rechts, punt in de zak.",
+                        "Retournez à nouveau et faites de même avec l'autre côté : gauche vers la droite, pointe dans la poche.",
+                        "Turn over again and do the same on the other side: left side to the right, point into the pocket."),
+                    beeld: svg(stof("70,70 170,70 170,110 70,110"), stof("120,70 170,70 120,26"), pijl(76, 90, 160, 90, 30), om())
+                },
+                {
+                    titel: t("Rond opzetten", "Ouvrir en rond", "Open into a round"),
+                    tekst: t("Zet de muts rechtop en duw de binnenkant met je vingers rond, tot hij vanzelf blijft staan.",
+                        "Posez la mitre debout et arrondissez l'intérieur avec les doigts jusqu'à ce qu'elle tienne seule.",
+                        "Stand the hat up and push the inside round with your fingers until it stands by itself."),
+                    beeld: null
+                }
             ],
-            tip: { nl: "Een stevig servet houdt de romp beter in vorm.", fr: "Une serviette plus ferme garde mieux la coque.", en: "A sturdier napkin keeps the hull in shape better." },
-            resultaat: SVG.boot
+            tip: t("Oefen eerst met één servet. Lukt de laatste stap niet, controleer dan of de twee schuine hoeken in stap 2 precies op het midden liggen.",
+                "Entraînez-vous d'abord avec une serviette. Si la dernière étape coince, vérifiez que les deux coins de l'étape 2 tombent bien au milieu.",
+                "Practise with one napkin first. If the last step won't work, check that the two corners in step 2 land exactly on the middle."),
+            resultaat: svg(bord(), `<path class="sv-mooi" d="M126 148 L126 78 L158 38 L182 76 L182 146 Q154 154 126 148 Z"/>`,
+                `<path class="sv-stof" d="M58 146 L58 84 L102 24 L146 84 L146 148 Q102 156 58 146 Z"/>`,
+                `<path class="sv-lijn-vast" d="M102 24 L102 152 M58 84 L146 84"/>`)
         },
         {
-            id: "vlinder", niveau: "gevorderd", minuten: 3,
-            naam: { nl: "Vlinder", fr: "Papillon", en: "Butterfly" },
-            kort: { nl: "Een vlinder met vleugels die je op het bord of in een glas zet.", fr: "Un papillon aux ailes déployées, posé sur l'assiette ou dans un verre.", en: "A butterfly with spread wings, placed on the plate or in a glass." },
-            benodigd: { nl: "Vierkant servet van stof, plus een smal strookje of een servetring", fr: "Serviette carrée en tissu, plus une bande étroite ou un rond", en: "Square cloth napkin, plus a narrow strip or a napkin ring" },
+            id: "roos", niveau: "gevorderd", minuten: 3,
+            naam: t("Roos", "Rose", "Rose"),
+            kort: t("Een opgerolde roos met twee blaadjes. Mooi voor een feestelijk diner.",
+                "Une rose roulée avec deux feuilles. Belle pour un dîner de fête.",
+                "A rolled rose with two leaves. Lovely for a festive dinner."),
+            benodigd: t("Vierkant servet van zachte stof, liefst met een kleur", "Serviette carrée en tissu souple, de préférence colorée", "Square napkin of soft fabric, ideally coloured"),
             stappen: [
-                { titel: { nl: "Ruit leggen", fr: "Poser en losange", en: "Set as a diamond" }, tekst: { nl: "Leg het servet als ruit voor je neer.", fr: "Posez la serviette en losange.", en: "Place the napkin as a diamond." } },
-                { titel: { nl: "Zijkanten naar het midden", fr: "Côtés vers le centre", en: "Sides to the centre" }, tekst: { nl: "Vouw de linker- en rechterpunt naar het midden. Je krijgt een smalle rechthoek.", fr: "Repliez les pointes gauche et droite vers le centre : vous obtenez un rectangle étroit.", en: "Fold the left and right points to the centre to form a narrow rectangle." } },
-                { titel: { nl: "In de helft vouwen", fr: "Plier en deux", en: "Fold in half" }, tekst: { nl: "Vouw de smalle rechthoek in de helft, zodat de vouw onderaan ligt.", fr: "Pliez le rectangle en deux, le pli en bas.", en: "Fold the narrow rectangle in half, the fold at the bottom." } },
-                { titel: { nl: "Midden vastzetten", fr: "Fixer le centre", en: "Secure the centre" }, tekst: { nl: "Wikkel een smal strookje om het midden en zet het vast. Dit wordt het lijf.", fr: "Enroulez une bande étroite autour du centre et fixez-la : c'est le corps.", en: "Wrap a narrow strip around the centre and secure it; this becomes the body." } },
-                { titel: { nl: "Vleugels spreiden", fr: "Ouvrir les ailes", en: "Spread the wings" }, tekst: { nl: "Spreid de vleugels aan beide kanten en zet de vlinder rechtop op het bord.", fr: "Écartez les ailes des deux côtés et posez le papillon debout sur l'assiette.", en: "Spread the wings on both sides and stand the butterfly upright on the plate." } }
+                stapRuitDriehoek,
+                {
+                    titel: t("Oprollen tot onder de punt", "Rouler jusque sous la pointe", "Roll up to below the point"),
+                    tekst: t("Rol vanaf de lange onderrand strak op, tot ongeveer 5 cm onder de punt.",
+                        "Roulez serré à partir du grand bord du bas, jusqu'à environ 5 cm sous la pointe.",
+                        "Roll up tightly from the long bottom edge to about 5 cm below the point."),
+                    beeld: svg(stof("40,150 200,150 120,70"), `<rect class="sv-rol" x="42" y="138" width="156" height="14" rx="7"/>`,
+                        lijn(95, 95, 145, 95), pijl(150, 134, 150, 100, -14))
+                },
+                {
+                    titel: t("Spiraal draaien", "Enrouler en spirale", "Coil into a spiral"),
+                    tekst: t("Draai de rol vanaf één uiteinde als een slakkenhuis in elkaar. De driehoekige punt blijft onderaan.",
+                        "Enroulez le boudin sur lui-même depuis un bout, comme une coquille d'escargot. La pointe reste en dessous.",
+                        "Coil the roll from one end like a snail shell. The triangular point stays underneath."),
+                    beeld: svg(stof("95,95 145,95 120,70"), `<rect class="sv-rol" x="30" y="95" width="180" height="20" rx="10"/>`,
+                        `<path class="sv-pijl" d="M44 92 C44 60 82 58 86 84"/>`)
+                },
+                {
+                    titel: t("Blaadjes uittrekken", "Sortir les feuilles", "Pull out the leaves"),
+                    tekst: t("Stop het losse uiteinde onder de roos. Draai hem om en trek de twee punten naar buiten als blaadjes.",
+                        "Rentrez le bout libre sous la rose. Retournez-la et tirez les deux pointes vers l'extérieur pour faire les feuilles.",
+                        "Tuck the loose end under the rose. Turn it over and pull the two points outwards as leaves."),
+                    beeld: null
+                }
             ],
-            tip: { nl: "Zet de vleugels met een beetje spanning uit; dan blijven ze mooi open.", fr: "Écartez les ailes avec un peu de tension pour qu'elles restent ouvertes.", en: "Spread the wings with a little tension so they stay open." },
-            resultaat: SVG.vlinder
-        },
-        {
-            id: "kaars", niveau: "basis", minuten: 1,
-            naam: { nl: "Kaars", fr: "Bougie", en: "Candle" },
-            kort: { nl: "Een hoog, smal servet dat op het bord lijkt op een kaars met vlam.", fr: "Une serviette haute et étroite qui ressemble à une bougie avec sa flamme.", en: "A tall, narrow napkin that looks like a candle with a flame." },
-            benodigd: { nl: "Vierkant servet van stof of papier", fr: "Serviette carrée en tissu ou en papier", en: "Square napkin of cloth or paper" },
-            stappen: [
-                { titel: { nl: "Vierkant leggen", fr: "Étendre en carré", en: "Lay it square" }, tekst: { nl: "Leg het servet vierkant voor je neer.", fr: "Posez la serviette carrée devant vous.", en: "Lay the napkin square in front of you." } },
-                { titel: { nl: "Dubbel vouwen", fr: "Plier en deux", en: "Fold in half" }, tekst: { nl: "Vouw het servet in de helft tot een rechthoek.", fr: "Pliez en deux pour former un rectangle.", en: "Fold in half to a rectangle." } },
-                { titel: { nl: "Strak oprollen", fr: "Rouler serré", en: "Roll tightly" }, tekst: { nl: "Rol de rechthoek strak op vanaf één lange kant tot een smalle rol.", fr: "Roulez le rectangle serré depuis un grand côté en un rouleau étroit.", en: "Roll the rectangle tightly from one long side into a narrow roll." } },
-                { titel: { nl: "Uiteinde wegwerken", fr: "Rentrer le bout", en: "Tuck the end" }, tekst: { nl: "Stop het losse einde onder de rol, zodat hij vastzit.", fr: "Glissez le bout libre sous le rouleau pour qu'il tienne.", en: "Tuck the loose end under the roll so it stays put." } },
-                { titel: { nl: "Rechtzetten", fr: "Dresser", en: "Stand upright" }, tekst: { nl: "Zet de kaars rechtop op het bord en trek de bovenkant een beetje open als vlam.", fr: "Posez la bougie debout sur l'assiette et ouvrez un peu le haut en flamme.", en: "Stand the candle upright on the plate and open the top slightly as a flame." } }
-            ],
-            tip: { nl: "Rol strakker dan je denkt; een losse rol zakt in elkaar.", fr: "Roulez plus serré que vous ne le pensez ; un rouleau lâche s'affaisse.", en: "Roll tighter than you think; a loose roll collapses." },
-            resultaat: SVG.kaars
+            tip: t("Houd de spiraal tijdens het draaien plat op tafel; zo valt hij niet uit elkaar.",
+                "Gardez la spirale à plat sur la table en l'enroulant : elle ne se défait pas.",
+                "Keep the spiral flat on the table while coiling so it doesn't come apart."),
+            resultaat: svg(bordBoven(120, 92, 80), `<path class="sv-blad" d="M120 110 L64 150 L84 100 Z"/>`, `<path class="sv-blad" d="M120 110 L176 150 L156 100 Z"/>`,
+                `<circle class="sv-stof" cx="120" cy="88" r="36"/>`, `<path class="sv-lijn-vast" d="M120 88 m-6 0 a6 6 0 1 1 12 0 a12 12 0 1 1 -24 0 a18 18 0 1 1 36 0 a24 24 0 1 1 -48 0"/>`)
         }
     ];
 })();
