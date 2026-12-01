@@ -422,6 +422,29 @@
     // ---------------------------------------------------------
     // 6. De bestellijst samenstellen
     // ---------------------------------------------------------
+    // Franse weergave van producten en receptnamen. De lijst zelf wordt op de
+    // Nederlandse namen gebouwd (samenvoegen, groepen, sorteren); alleen wat de
+    // gebruiker ziet, printen of exporteren gaat door deze vertaling.
+    let FR_NAMEN = null, FR_BRON = null;
+    function frNamen() {
+        if (FR_NAMEN && FR_BRON === PER_ID) return FR_NAMEN;
+        FR_BRON = PER_ID;
+        const m = { p: new Map(), r: new Map() };
+        const FR = window.RECEPTEN_FR || {};
+        Object.keys(FR).forEach((id) => {
+            const r = PER_ID[id], v = FR[id];
+            if (!r || !v) return;
+            if (v.n) m.r.set(r.name, v.n);
+            (v.i || []).forEach((f, k) => {
+                const nl = r.ingredients[k] && String(r.ingredients[k][0] || "").trim();
+                if (nl && f && f[0] && !m.p.has(nl)) m.p.set(nl, f[0]);
+            });
+        });
+        return (FR_NAMEN = m);
+    }
+    const frProduct = (n) => (taalNu() === "fr" && frNamen().p.get(String(n).trim())) || n;
+    const frRecept = (n) => (taalNu() === "fr" && frNamen().r.get(n)) || n;
+
     function bouwLijst() {
         const ruw = [];      // alle losse regels uit de gekozen recepten
         const vrij = new Map();
@@ -643,23 +666,23 @@
         $("blTelling").textContent = T().telling(regels.length) + (vrije.length ? T().tellingVrij(vrije.length) : "");
 
         const regelHtml = (r) => `<li class="bl-regel${r.eigen ? " eigen" : ""}"><span class="bl-vak" aria-hidden="true"></span>
-            <span class="ing">${veilig(r.naam)}${r.eigen ? `<small class="ook">${veilig(T().zelfToegevoegd)}</small>` : ""}${r.ook && r.ook.length ? `<small class="ook">${veilig(T().ookGeteld)} ${veilig(r.ook.join(", "))}</small>` : ""}<small class="${toonHerkomst ? "" : "verborgen"}">${veilig(T().uitRecept)} ${veilig(r.uit.join(", "))}</small></span>
+            <span class="ing">${veilig(frProduct(r.naam))}${r.eigen ? `<small class="ook">${veilig(T().zelfToegevoegd)}</small>` : ""}${r.ook && r.ook.length ? `<small class="ook">${veilig(T().ookGeteld)} ${veilig(r.ook.map(frProduct).join(", "))}</small>` : ""}<small class="${toonHerkomst ? "" : "verborgen"}">${veilig(T().uitRecept)} ${veilig(r.uit.map(frRecept).join(", "))}</small></span>
             <span class="hoev${r.vrij ? " vrij" : ""}">${r.vrij ? veilig(T().naarSmaak) : veilig(r.hoeveelheid + (r.eenheid ? " " + r.eenheid : ""))}</span>
-            <button type="button" class="bl-schrap bl-niet-printen" data-schrap="${veilig(r.basis)}" aria-label="${veilig(T().vanLijstLabel(r.naam))}" title="${veilig(T().vanLijst)}">&times;</button></li>`;
+            <button type="button" class="bl-schrap bl-niet-printen" data-schrap="${veilig(r.basis)}" aria-label="${veilig(T().vanLijstLabel(frProduct(r.naam)))}" title="${veilig(T().vanLijst)}">&times;</button></li>`;
 
         let html = '<div class="bl-lijst-kolommen">';
         if (perGroep) {
             GROEPORDE.forEach((g) => {
-                const inGroep = regels.filter((r) => r.groep === g).sort((a, b) => a.naam.localeCompare(b.naam, "nl"));
+                const inGroep = regels.filter((r) => r.groep === g).sort((a, b) => frProduct(a.naam).localeCompare(frProduct(b.naam), taalNu() === "fr" ? "fr" : "nl"));
                 if (!inGroep.length) return;
                 html += `<div class="bl-groep"><h3>${veilig(groepNaam(g))}</h3><ul class="bl-regels">${inGroep.map(regelHtml).join("")}</ul></div>`;
             });
         } else {
-            const op = regels.slice().sort((a, b) => a.naam.localeCompare(b.naam, "nl"));
+            const op = regels.slice().sort((a, b) => frProduct(a.naam).localeCompare(frProduct(b.naam), taalNu() === "fr" ? "fr" : "nl"));
             html += `<div class="bl-groep"><h3>${veilig(T().alleArtikelen)}</h3><ul class="bl-regels">${op.map(regelHtml).join("")}</ul></div>`;
         }
         if (vrije.length) {
-            const op = vrije.slice().sort((a, b) => a.naam.localeCompare(b.naam, "nl"));
+            const op = vrije.slice().sort((a, b) => frProduct(a.naam).localeCompare(frProduct(b.naam), taalNu() === "fr" ? "fr" : "nl"));
             html += `<div class="bl-groep"><h3>${veilig(T().groepVrij)}</h3><ul class="bl-regels">${op.map(regelHtml).join("")}</ul></div>`;
         }
         html += "</div>";
@@ -699,10 +722,10 @@
         const rij = (velden) => velden.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";");
         const uit = [rij(T().csvKolommen)];
         const alles = (perGroep
-            ? GROEPORDE.flatMap((g) => regels.filter((r) => r.groep === g).sort((a, b) => a.naam.localeCompare(b.naam, "nl")))
-            : regels.slice().sort((a, b) => a.naam.localeCompare(b.naam, "nl"))
-        ).concat(vrije.slice().sort((a, b) => a.naam.localeCompare(b.naam, "nl")));
-        alles.forEach((r) => uit.push(rij([groepNaam(r.groep), r.naam, r.vrij ? T().naarSmaak : r.hoeveelheid, r.vrij ? "" : (r.eenheid || T().stuks), (r.ook || []).join(", "), r.uit.join(", ")])));
+            ? GROEPORDE.flatMap((g) => regels.filter((r) => r.groep === g).sort((a, b) => frProduct(a.naam).localeCompare(frProduct(b.naam), taalNu() === "fr" ? "fr" : "nl")))
+            : regels.slice().sort((a, b) => frProduct(a.naam).localeCompare(frProduct(b.naam), taalNu() === "fr" ? "fr" : "nl"))
+        ).concat(vrije.slice().sort((a, b) => frProduct(a.naam).localeCompare(frProduct(b.naam), taalNu() === "fr" ? "fr" : "nl")));
+        alles.forEach((r) => uit.push(rij([groepNaam(r.groep), frProduct(r.naam), r.vrij ? T().naarSmaak : r.hoeveelheid, r.vrij ? "" : (r.eenheid || T().stuks), (r.ook || []).map(frProduct).join(", "), r.uit.map(frRecept).join(", ")])));
 
         uit.push("");
         uit.push(rij(T().csvRecepten.concat(["", "", ""])));
