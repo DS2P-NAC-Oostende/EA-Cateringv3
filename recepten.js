@@ -37,7 +37,7 @@
         nl: {
             tabVideos: "Instructievideo's", tabRecepten: "Recepten", tabBestellijst: "Bestellijst",
             opBestellijst: "Op de bestellijst", staatErop: n => `Staat erop (${n}\u00d7)`, bestellijstTitel: "NAC Performance Support | EA Catering \u2013 Bestellijst", titel: "NAC Performance Support | EA Catering – Recepten",
-            sub: "Navy Academy Oostende | DGI 2024, Klein Vers 240e en Selamat Makan deel 1–3",
+            sub: "Navy Academy Oostende",
             kop: "Zoek een recept",
             intro: "Typ een recept of ingrediënt, of kies hieronder een hoofdgroep. Bij een gouden afspeelknop hoort een instructievideo.",
             zoek: "Bijvoorbeeld erwtensoep, kip of santen", wis: "Wissen",
@@ -60,7 +60,7 @@
         fr: {
             tabVideos: "Vidéos d'instruction", tabRecepten: "Recettes", tabBestellijst: "Liste de commande",
             opBestellijst: "Sur la liste de commande", staatErop: n => `Sur la liste (${n}\u00d7)`, bestellijstTitel: "NAC Performance Support | EA Catering \u2013 Liste de commande", titel: "NAC Performance Support | EA Catering – Recettes",
-            sub: "Navy Academy Oostende | DGI 2024, Klein Vers 240e et Selamat Makan 1–3",
+            sub: "Navy Academy Oostende",
             kop: "Rechercher une recette",
             intro: "Tapez une recette ou un ingrédient, ou choisissez un groupe ci-dessous. Un bouton doré renvoie à une vidéo d'instruction. Les recettes sont en néerlandais.",
             zoek: "Par exemple soupe aux pois, poulet ou santen", wis: "Effacer",
@@ -83,7 +83,7 @@
         en: {
             tabVideos: "Instruction videos", tabRecepten: "Recipes", tabBestellijst: "Order list",
             opBestellijst: "Add to order list", staatErop: n => `On the list (${n}\u00d7)`, bestellijstTitel: "NAC Performance Support | EA Catering \u2013 Order list", titel: "NAC Performance Support | EA Catering – Recipes",
-            sub: "Navy Academy Oostende | DGI 2024, Klein Vers 240e and Selamat Makan 1–3",
+            sub: "Navy Academy Oostende",
             kop: "Find a recipe",
             intro: "Type a recipe or ingredient, or choose a group below. A gold play button links to an instruction video. The recipes are in Dutch.",
             zoek: "For example erwtensoep, kip or santen", wis: "Clear",
