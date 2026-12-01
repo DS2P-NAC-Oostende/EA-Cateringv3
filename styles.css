@@ -43,13 +43,6 @@ button, input { font: inherit; }
 .merk h1 { font-family: var(--kop-font); font-weight: 600; font-size: clamp(1.6rem, 3.2vw, 2.2rem); line-height: 1.1; letter-spacing: .01em; }
 
 /* Taalkeuze */
-/* Kerstboom tussen titel en taalknoppen (tijdelijk, tot na de feestdagen) */
-/* Kerstboom: staat op de rode lijn onderaan de kop en is zo hoog als de kop.
-   Op een telefoon is daar geen ruimte (knoppen), daar staat hij kleiner in de titelrij. */
-.kop-balk { position: relative; }
-.kerstboom { position: absolute; bottom: 8px; height: calc(100% - 8px - .5rem); width: auto; left: 56%; filter: drop-shadow(0 4px 8px rgba(0,0,0,.4)); pointer-events: none; z-index: 1; }
-@media (max-width: 760px) { .kerstboom { position: static; height: 3.4rem; margin-left: auto; flex: none; } }
-@media (max-width: 380px) { .kerstboom { display: none; } }
 .lang-switch { margin-left: auto; display: flex; gap: .35rem; flex: none; }
 .lang-btn {
     min-width: 2.75rem; min-height: 2.25rem; padding: 0 .6rem;
@@ -298,7 +291,6 @@ footer {
 /* De omringende site heeft al een kop: wij tonen alleen wat nodig is om een video te vinden. */
 .embed .kop-balk { padding: .5rem clamp(.75rem, 3vw, 1.5rem); }
 .embed .merk-logo { width: 2.75rem; height: 2.75rem; }
-.embed .kerstboom { display: none; }
 .embed .merk { gap: .75rem; }
 .embed .eyebrow { display: none; }
 .embed .merk h1 { font-size: 1.25rem; }
