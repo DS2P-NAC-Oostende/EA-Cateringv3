@@ -25,6 +25,7 @@
 
 (function () {
     const DATA = "recepten-data.js?v=2";
+    const DATA_FR = "recepten-fr.js?v=1";   // Franse vertaling; ontbreekt hij, dan blijft de tekst Nederlands
     const BEELD = "recepten-beeld/";       // foto's uit het bronboek
     const PER_KEER = 24;
 
@@ -106,6 +107,8 @@
     };
     const taalNu = () => { let t = "nl"; try { t = localStorage.getItem("nac-lang") || "nl"; } catch (e) {} return TEKST[t] ? t : "nl"; };
     const T = () => TEKST[taalNu()];
+    // Vertaling van een recept (alleen Frans, alleen als hij bestaat); anders null = Nederlands tonen.
+    const vert = r => (taalNu() === "fr" && window.RECEPTEN_FR && window.RECEPTEN_FR[r.id]) || null;
 
     // Hoofdgroepen (naam in de data = Nederlands) en hun pictogram
     const GROEPEN = [
@@ -307,7 +310,7 @@
             : techniek ? videoTitel(techniek) : z ? T().zoekres : groepNaam("Alle recepten"));
         document.getElementById("rcResAantal").textContent = T().recepten(rijen.length);
         document.getElementById("rcLijst").innerHTML = rijen.slice(0, limiet).map(r => `<button type="button" class="rc-kaart" data-id="${esc(r.id)}">
-            <span class="rc-kaart-cat">${esc(r.category)}</span><h3>${esc(r.name)}</h3>
+            <span class="rc-kaart-cat">${esc((vert(r) || {}).c || r.category)}</span><h3>${esc((vert(r) || {}).n || r.name)}</h3>
             <span class="rc-kaart-bron"><span>${esc(r.book.replace("Receptenboek ", ""))} · p. ${r.page}</span>${r.videos ? `<span class="rc-kaart-video">▶ ${r.videos.length}</span>` : ""}</span></button>`).join("");
         document.getElementById("rcMeer").hidden = rijen.length <= limiet;
     }
@@ -354,7 +357,13 @@
     // hoort; die groeperen we onder een tussenkopje, zoals in het kookboek.
     function ingredientRijen(r) {
         let nu = null;
-        return r.ingredients.map((i) => {
+        const v = vert(r);
+        return r.ingredients.map((i0, k) => {
+            const f = v && v.i && v.i[k];
+            const ENKEL = { "pièces": "pièce", "cuillères": "cuillère", "paquets": "paquet" };   // 1 pièce, maar 2 pièces
+            const aantal = f ? parseFloat(String(i0[1]).replace(",", ".")) : NaN;
+            const eenh = f && ENKEL[f[1]] && aantal > 0 && aantal < 2 ? ENKEL[f[1]] : (f ? f[1] : "");
+            const i = f ? [f[0], i0[1], eenh, f[2], i0[4]] : i0;   // Frans: naam, eenheid en deelbereiding vertaald; hoeveelheid en link blijven
             const deel = i[3] || "";
             let kop = "";
             if (deel !== nu) {
@@ -372,9 +381,14 @@
         const perStap = {};
         (r.videos || []).forEach(([v, s]) => { (perStap[s] = perStap[s] || []).push(v); });
         const knop = (v, klasse, extra) => `<button type="button" class="${klasse}" data-video="${esc(v)}">${esc(videoTitel(v))}${extra || ""}</button>`;
-        const stappen = r.steps.map((s, i) => `<li${isKop(s) ? ' class="rc-tussenkop"' : ""}>${esc(kopTekst(s))}${perStap[i] ? "<br>" + perStap[i].map(v => knop(v, "rc-stapvideo")).join("") : ""}</li>`).join("");
-        const feiten = [`<span class="rc-feit"><b>${esc(T().receptuur)}:</b> ${esc(r.servings === "Volgens bronrecept" ? T().volgensBron : r.servings)}</span>`];
-        if (r.time && r.time !== "Niet vermeld") feiten.push(`<span class="rc-feit"><b>${esc(T().tijd)}:</b> ${esc(r.time)}</span>`);
+        const v = vert(r);
+        const naam = v ? v.n : r.name;
+        const stapLijst = v && v.st && v.st.length === r.steps.length ? v.st : r.steps;
+        const stappen = stapLijst.map((s, i) => `<li${isKop(s) ? ' class="rc-tussenkop"' : ""}>${esc(kopTekst(s))}${perStap[i] ? "<br>" + perStap[i].map(v => knop(v, "rc-stapvideo")).join("") : ""}</li>`).join("");
+        const serv = v && v.s !== undefined ? v.s : r.servings;
+        const feiten = [`<span class="rc-feit"><b>${esc(T().receptuur)}:</b> ${esc(serv === "Volgens bronrecept" ? T().volgensBron : serv)}</span>`];
+        const tijd = v ? v.t : r.time;
+        if (tijd && tijd !== "Niet vermeld") feiten.push(`<span class="rc-feit"><b>${esc(T().tijd)}:</b> ${esc(tijd)}</span>`);
         feiten.push(`<span class="rc-feit"><b>${esc(T().bron)}:</b> ${esc(r.book)}, ${esc(T().pagina)} ${r.page}</span>`);
         const logo = document.querySelector(".merk-logo");
         const el = document.getElementById("rcRecept");
@@ -382,12 +396,12 @@
             <div class="rc-print-kop"><img src="${logo ? logo.src : ""}" alt=""><span>Navy Academy Oostende | EA Catering – Recepten</span></div>
             <button type="button" class="rc-terug" id="rcTerug">${esc(heeftKeuze() ? T().terug : T().naarStart)}</button>
             <div class="rc-recept-kop">
-                <p class="rc-recept-cat">${r.group === r.category ? esc(groepNaam(r.group)) : esc(groepNaam(r.group)) + " · " + esc(r.category)}</p>
-                <h2>${esc(r.name)}</h2>
+                <p class="rc-recept-cat">${r.group === r.category ? esc(groepNaam(r.group)) : esc(groepNaam(r.group)) + " · " + esc(v ? v.c : r.category)}</p>
+                <h2>${esc(naam)}</h2>
                 <div class="rc-feiten">${feiten.join("")}</div>
-                ${T().nlNoot ? `<p style="margin-top:.6rem;font-size:.85rem;color:var(--tekst-zacht)">${esc(T().nlNoot)}</p>` : ""}
+                ${T().nlNoot && !v ? `<p style="margin-top:.6rem;font-size:.85rem;color:var(--tekst-zacht)">${esc(T().nlNoot)}</p>` : ""}
             </div>
-            ${(r.images || []).length ? `<div class="rc-beeld" role="group" aria-label="${esc(T().fotos)}">${r.images.map((n, i) => `<button type="button" class="rc-beeld-knop" data-beeld="${esc(BEELD + n)}" aria-label="${esc(T().fotoVan(r.name))}"><img src="${esc(BEELD + n)}" alt="${esc(r.name)}" loading="lazy" decoding="async"></button>`).join("")}</div>` : ""}
+            ${(r.images || []).length ? `<div class="rc-beeld" role="group" aria-label="${esc(T().fotos)}">${r.images.map((n, i) => `<button type="button" class="rc-beeld-knop" data-beeld="${esc(BEELD + n)}" aria-label="${esc(T().fotoVan(naam))}"><img src="${esc(BEELD + n)}" alt="${esc(naam)}" loading="lazy" decoding="async"></button>`).join("")}</div>` : ""}
             ${(r.videos || []).length ? `<div class="rc-videoblok"><p class="rc-paneel-kop">${esc(T().videos)}</p><div class="rc-chips">${r.videos.map(([v, s]) => knop(v, "rc-vknop", `<small>${esc(T().stap)} ${stapNummer(r, s)}</small>`)).join("")}</div><p>${esc(T().videoUitleg)}</p></div>` : ""}
             <div class="rc-kolommen">
                 <section><h3>${esc(T().ingredienten)}</h3>
@@ -398,7 +412,7 @@
                 <section><h3>${esc(T().bereiding)}</h3>
                     <ol class="rc-stappen">${stappen}</ol>
                     ${r.tips ? `<div class="rc-kader"><b>${esc(T().tip)}</b>${r.tips.map(t => esc(t.charAt(0).toUpperCase() + t.slice(1))).join("<br>")}</div>` : ""}
-                    <div class="rc-kader"><b>${esc(T().aandacht)}</b>${esc(r.note)}</div>
+                    <div class="rc-kader"><b>${esc(T().aandacht)}</b>${esc(v ? v.o : r.note)}</div>
                     <div class="rc-acties"><button type="button" class="rc-knop" id="rcPrint">${esc(T().print)}</button><button type="button" class="rc-knop rc-licht" id="rcDeel">${esc(T().deel)}</button>${blBeschikbaar ? `<button type="button" class="rc-knop bl-opknop" id="rcOpLijst">${esc(T().opBestellijst)}</button>` : ""}</div>
                 </section>
             </div>`;
@@ -434,7 +448,8 @@
     // ---------- Data laden (pas bij eerste gebruik) ----------
     function bereidVoor() {
         recepten = window.RECEPTEN;
-        recepten.forEach(r => { r._zoek = plat([r.name, r.category, r.group, r.book, ...r.ingredients.map(i => i[0])].join(" ")); });
+        recepten.forEach(r => { const fr = (window.RECEPTEN_FR || {})[r.id];   // zoeken werkt ook op de Franse namen
+            r._zoek = plat([r.name, r.category, r.group, r.book, ...r.ingredients.map(i => i[0]), ...(fr ? [fr.n, ...fr.i.map(x => x[0])] : [])].join(" ")); });
         boeken = [...new Set(recepten.map(r => r.book))];
         aan = new Set(boeken);
         koppelZoekwoorden();
@@ -486,11 +501,12 @@
         if (window.RECEPTEN) { bereidVoor(); return Promise.resolve(); }   // BeLADL-bestand: data zit er al in
         const melding = document.getElementById("rcMelding");
         melding.hidden = false; melding.innerHTML = `<b>${esc(T().laden)}</b>`;
-        laadBezig = new Promise((ok, fout) => {
+        const laadScript = (src, verplicht) => new Promise((ok, fout) => {
             const s = document.createElement("script");
-            s.src = DATA; s.onload = ok; s.onerror = () => { s.remove(); fout(); };
+            s.src = src; s.onload = ok; s.onerror = () => { s.remove(); verplicht ? fout() : ok(); };
             document.body.appendChild(s);
-        }).then(() => {
+        });
+        laadBezig = Promise.all([laadScript(DATA, true), laadScript(DATA_FR, false)]).then(() => {
             bereidVoor();
             melding.hidden = true;
         }).catch(() => {
