@@ -74,6 +74,7 @@ body{background:#fff}@page{size:landscape;margin:8mm}}
 body.fs .bar1,body.fs details.set,body.fs .legend,body.fs #pal{display:none}
 body.fs #warn{display:block;position:fixed;left:6px;bottom:6px;z-index:60;margin:0;padding:3px 8px;font-size:12px;max-width:60vw;max-height:30vh;overflow:auto}
 body.fs #grid{position:fixed;inset:28px 6px 26px 6px;max-width:none;width:auto;margin:0;max-height:none;border:3px solid var(--navy);border-radius:8px;box-shadow:0 0 0 2px var(--gold);z-index:40}
+body.fs #grid{display:flex}body.fs .rows{margin:auto}
 #ftop,#fleg,#fadd{display:none}
 body.fs #ftop{display:block;position:fixed;top:0;left:0;right:0;height:26px;background:var(--navy);border-bottom:3px solid var(--gold);z-index:59;color:#fff;font-size:12px;line-height:24px;padding-left:10px}
 body.fs #fleg{display:flex;position:fixed;left:6px;right:6px;bottom:0;height:24px;align-items:center;gap:4px 12px;overflow-x:auto;white-space:nowrap;font-size:11px;z-index:59;color:#12284c}
@@ -190,9 +191,9 @@ function render(){
    const nx=L[j+1];if(nx&&nx.x.p.temp!==c.x.p.temp)h+=blk('x',c.b.e,c.b.e+st.wissel,'','wisseltijd')});
   h+='</div></div>'});
  const g=$('#grid'),sl=g.scrollLeft;
- let rh=34,lf=12;if(FS){const n=S.items.length+(OR?NO():0);rh=Math.max(10,Math.min(40,Math.floor((window.innerHeight-28-26-6-24)/Math.max(1,n))));lf=rh<14?7:rh<20?8:rh<26?9:rh<32?11:12}
+ let rh=34,lf=12;if(FS){const n=S.items.length+(OR?NO():0);rh=Math.max(10,Math.min(72,Math.floor((window.innerHeight-28-26-6-24)/Math.max(1,n))));lf=rh<14?7:rh<20?8:rh<26?9:rh<32?11:rh<48?12:rh<60?14:16}
  $('#dz').style.display=S.items.length?'none':'block';
- g.style.setProperty('--rh',rh+'px');g.style.setProperty('--z',z+'px');g.style.setProperty('--lf',lf+'px');g.innerHTML='<div class="rows">'+h+'</div>';g.scrollLeft=sl}
+ if(FS)g.style.setProperty('--lab',(window.innerWidth<700?100:150)+'px');else g.style.removeProperty('--lab');g.style.setProperty('--rh',rh+'px');g.style.setProperty('--z',z+'px');g.style.setProperty('--lf',lf+'px');g.innerHTML='<div class="rows">'+h+'</div>';g.scrollLeft=sl}
 function replan(sel){const keep=S.items.filter(i=>i.fix);const auto=S.items.filter(i=>!i.fix).map(i=>[i.key,1,i.dl||0]);S.items=keep;return suggest(auto.concat(sel),false)}
 function add(key){snap();const n=replan([[key,1]]);if(n)toast(n+' product(en) passen niet binnen de werkdag. Zet 2 ovens aan of verleng de werkdag (menu ⚙).')}
 function toast(t,ok){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;background:#c62828;color:#fff;padding:8px 12px;border-radius:8px;z-index:70;font-size:13px';document.body.appendChild(e);e.onclick=()=>e.remove()}e.style.background=ok?'#12284c':'#c62828';e.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>e.remove(),6000)}
@@ -274,7 +275,7 @@ $('#fImp').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new File
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 
 let FS=false;
-function Z(){if(!FS)return S.set.zoom;const c=(S.set.de-S.set.ds)/5,lab=window.innerWidth<700?100:170;return Math.max(2,Math.min(24,(window.innerWidth-lab-26)/Math.max(1,c)))}
+function Z(){if(!FS)return S.set.zoom;const c=(S.set.de-S.set.ds)/5,lab=window.innerWidth<700?100:150;return Math.max(2,Math.min(24,(window.innerWidth-lab-44)/Math.max(1,c)))}
 async function fs(on){FS=on;document.body.classList.toggle('fs',on);
  try{if(on){const e=document.documentElement;if(e.requestFullscreen)await e.requestFullscreen();if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}else{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();if(document.fullscreenElement)await document.exitFullscreen()}}catch(e){}
  render();if(on&&window.innerWidth<window.innerHeight)toast('Draai je telefoon voor het grootste rooster',1)}
