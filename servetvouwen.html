@@ -201,6 +201,10 @@
         <linearGradient id="sv-g-glas" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(200,220,240,.55)"/><stop offset=".5" stop-color="rgba(235,244,252,.25)"/><stop offset="1" stop-color="rgba(170,195,220,.5)"/></linearGradient>
         <radialGradient id="sv-g-bord" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ebe6dc"/></radialGradient>
         <radialGradient id="sv-g-roos" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#efe6d2"/><stop offset="1" stop-color="#dccfb3"/></radialGradient>
+        <linearGradient id="sv-g-groen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8a5e"/><stop offset="1" stop-color="#2b5a3e"/></linearGradient>
+        <linearGradient id="sv-g-groen2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f9c6d"/><stop offset="1" stop-color="#356a48"/></linearGradient>
+        <radialGradient id="sv-g-brood" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#e9bd7d"/><stop offset="1" stop-color="#a86a32"/></radialGradient>
+        <linearGradient id="sv-g-rood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4505d"/><stop offset="1" stop-color="#8e2633"/></linearGradient>
         <filter id="sv-zacht" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter>
     </defs>
 </svg>
@@ -256,7 +260,8 @@
 (function () {
     "use strict";
 
-    const VOUWEN = window.SERVETVOUWEN || [];
+    // Basisvouwen eerst, daarna de gevorderde (volgorde binnen een niveau blijft zoals in de data)
+    const VOUWEN = (window.SERVETVOUWEN || []).slice().sort((a, b) => a.niveau === b.niveau ? 0 : a.niveau === "basis" ? -1 : 1);
     const DUUR = window.SV_DUUR || 5;
     const TALEN = ["nl", "fr", "en"];
     const SLEUTEL_TAAL = "nac-lang";
@@ -370,18 +375,20 @@
 
     function tekenStap(b) {
         const delen = [];
-        delen.push(b.onder || "");
+        const rustig = (x) => RUSTIG ? (x || "").replace(/<animate(Transform)?\b[^>]*\/>/g, "") : (x || "");
+        const flappen = b.flappen || [];
+        delen.push(rustig(b.onder));
+        // Flappen die naar achteren gaan, liggen onder de rest
+        flappen.filter((f) => f.achter).forEach((f) => delen.push(flap(Object.assign({}, f, { kleur: f.kleur || "om" }))));
         (b.basis || []).forEach(([soort, p]) => delen.push(`<polygon points="${p}" fill="${soort === "mooi" ? GOUD : WIT}" class="sv-rand"/>`));
-        delen.push(b.extra || "");
+        delen.push(rustig(b.extra));
         // Gestippeld doel: waar het omgevouwen deel moet komen te liggen
-        (b.flappen || []).forEach((f) => {
-            if (f.vorm === "lijn" || f.kleur === "stof" || f.kleur === "om") return;
+        flappen.forEach((f) => {
+            if (f.achter || f.vorm === "lijn" || f.kleur === "stof" || f.kleur === "om") return;
             delen.push(`<polygon points="${f.naar}" class="sv-doel"/>`);
         });
-        (b.flappen || []).forEach((f) => delen.push(flap(f)));
-        let boven = b.boven || "";
-        if (RUSTIG) boven = boven.replace(/<animate(Transform)?\b[^>]*\/>/g, "");
-        delen.push(boven);
+        flappen.filter((f) => !f.achter).forEach((f) => delen.push(flap(f)));
+        delen.push(rustig(b.boven));
         (b.lijnen || []).forEach(([x1, y1, x2, y2]) => delen.push(`<line class="sv-lijn" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`));
         (b.pijlen || []).forEach((p) => delen.push(pijl.apply(null, p)));
         (b.nrs || []).forEach(([x, y, n]) => delen.push(`<g class="sv-nr"><circle cx="${x}" cy="${y}" r="9"/><text x="${x}" y="${y + 4}">${n}</text></g>`));
