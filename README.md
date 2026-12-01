@@ -50,6 +50,8 @@ Met `?omrekenen=1` in het adres gaat het paneel meteen open.
 
 ## Bestanden
 
+Nieuw bestand in de hoofdmap? Zet het hier bij. De robot Controle waarschuwt als een bestand ontbreekt.
+
 - `index.html`, `styles.css`: de pagina en het ontwerp
 - `data.js`: haalt de videolijst uit de Google Sheet en start de app
 - `app.js`: tekent de videokaarten, zoeken, categorieën, taalkeuze en het afspeelscherm
@@ -57,8 +59,15 @@ Met `?omrekenen=1` in het adres gaat het paneel meteen open.
 - `recepten.js`, `recepten.css`: het tabblad Recepten (zoeken, hoofdgroepen, receptweergave, koppeling met de video's)
 - `recepten-data.js`: alle recepten; wordt pas geladen als iemand het tabblad opent (gegenereerd, niet met de hand bewerken)
 - `omrekenen.js`, `omrekenen.css`: het omrekenpaneel (maten, temperatuur, porties)
+- `producten.js`: productnamen voor de bestellijst (verschillende schrijfwijzen worden als één product gezien)
+- `bestellijst.html`, `bestellijst.js`, `bestellijst.css`: de bestellijstgenerator als losse pagina
+- `bakkerijplanner.html`: de bakkerijplanner als losse pagina (werkt ook offline); `bakkerijplanner.js` zet een regel in het tools-menu die naar die pagina gaat
+- `watertemperatuur.js`: rekent uit hoe warm het water voor het deeg moet zijn
+- `tools.js`, `tools.css`: het tools-menu in de tabbladenbalk
+- `thema.js`, `thema.css`: tijdelijk kerstthema (sneeuw, tot ca. 6 januari); het toestel met "minder beweging" krijgt geen sneeuw
 - `videos.js`: reservelijst als de Sheet niet bereikbaar is
-- `sw.js`, `manifest.json`: installeren als app op de telefoon
+- `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`: app-iconen voor de telefoon; `nac-logo.png`: het NAC-logo in de kopbalk
+- `sw.js`, `manifest.json`: installeren als app op de telefoon; `sw.js` en `versie.json` worden door de robot Versie bijgewerkt
 - `qr.html`, `qrcode.js`: printbare QR-codes per video en categorie (qrcode.js: MIT-licentie, Kazuhiko Arase)
 
 ## BeLADL-versie (één bestand)
