@@ -12,6 +12,8 @@ Wat er gecontroleerd wordt (alleen wat in dit project voorkomt):
      volgens de afspraken van vandaag (zie de skill github-pages-pwa).
   4. HTML: bestaan de bestanden waar de pagina naar verwijst?
   5. Python: geen tikfouten (py_compile).
+  6. README: staat elk bestand in de hoofdmap in de README genoemd?
+     (Alleen een waarschuwing, geen fout: de site blijft werken.)
 Met --live wordt bovendien de website zelf opgevraagd.
 
 Uitvoer: een rapport in de GitHub-samenvatting. Exitcode 1 = probleem.
@@ -130,6 +132,28 @@ def check_python():
         ok.append(f"{n} Python-bestand(en) zonder tikfouten")
 
 
+def check_readme():
+    # Elk bestand in de hoofdmap moet in de README staan, zodat die bij
+    # elke wijziging bijblijft. Ontbreekt er één, dan is het een waarschuwing.
+    readme = ROOT / "README.md"
+    if not readme.exists():
+        fouten.append("Er is geen README.md in de hoofdmap")
+        return
+    tekst = readme.read_text(encoding="utf-8")
+    ontbreekt = [
+        p.name for p in sorted(ROOT.iterdir())
+        if p.is_file() and not p.name.startswith(".") and p.name != "README.md"
+        and p.name not in tekst
+    ]
+    if ontbreekt:
+        waarschuwingen.append(
+            "README mist: " + ", ".join(f"`{n}`" for n in ontbreekt)
+            + ". Zet ze in het onderdeel Bestanden (of verwijder ze)."
+        )
+    else:
+        ok.append("README noemt alle bestanden in de hoofdmap")
+
+
 def check_live():
     url = os.environ.get("SITE_URL")
     if not url:
@@ -155,7 +179,7 @@ def check_live():
 
 
 def main():
-    check_js(); check_json(); check_pwa(); check_html(); check_python()
+    check_js(); check_json(); check_pwa(); check_html(); check_python(); check_readme()
     if "--live" in sys.argv:
         check_live()
     fouten[:] = list(dict.fromkeys(fouten))
