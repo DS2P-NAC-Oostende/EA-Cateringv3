@@ -62,7 +62,7 @@
 
         /* Detail: overzichtskaart bovenaan */
         .sv-intro {
-            display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.5rem;
+            display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.5rem;
             background: var(--kaart); border: 1px solid var(--lijn); border-radius: 14px; box-shadow: var(--schaduw);
             padding: 1.25rem; margin-bottom: 2rem;
         }
@@ -138,6 +138,41 @@
         .sv-chip-knop:hover { border-color: var(--goud); color: #fff; }
         .sv-chip-knop[aria-pressed="true"] { background: rgba(197,160,89,.18); }
 
+        /* Doorlopende animatie in de introkaart */
+        .sv-film { position: relative; width: 100%; aspect-ratio: 4 / 3; }
+        .sv-film-laag { position: absolute; inset: 0 0 2.2rem; opacity: 0; transition: opacity .35s ease; }
+        .sv-film-laag.aan { opacity: 1; }
+        .sv-film-laag svg { width: 100%; height: 100%; display: block; }
+        .sv-film-onder { position: absolute; left: 0; right: 0; bottom: 0; height: 2.2rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+        .sv-film-onder span { font-size: .82rem; font-weight: 600; color: var(--goud-tekst); letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sv-film-knop { flex: none; width: 2rem; height: 2rem; border-radius: 50%; border: 1px solid var(--lijn); background: #fff; color: var(--navy-900); cursor: pointer; font-size: .7rem; }
+        .sv-film-knop:hover { border-color: var(--goud); }
+        .sv-intro-beeld { padding: .6rem .75rem .4rem; }
+
+        /* Procedurestrook */
+        .sv-proc { background: var(--kaart); border: 1px solid var(--lijn); border-radius: 14px; box-shadow: var(--schaduw); padding: 1.1rem 1.1rem 1.2rem; margin-bottom: 2rem; }
+        .sv-proc .sv-stappen-kop { margin-bottom: .25rem; }
+        .sv-proc-uitleg { color: var(--tekst-zacht); font-size: .88rem; margin-bottom: .9rem; }
+        .sv-proc-rij { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .2rem; }
+        .sv-proc-item { flex: 0 0 auto; }
+        .sv-proc-knop { display: flex; flex-direction: column; align-items: center; gap: .3rem; border: 0; background: none; cursor: pointer; padding: 0; font: inherit; }
+        .sv-proc-beeld { display: block; width: 104px; aspect-ratio: 4 / 3; background: var(--papier); border: 1px solid var(--lijn); border-radius: 10px; padding: 3px; transition: border-color .15s, transform .15s; }
+        .sv-proc-beeld svg { width: 100%; height: 100%; display: block; }
+        .sv-proc-knop:hover .sv-proc-beeld, .sv-proc-knop:focus-visible .sv-proc-beeld { border-color: var(--goud); transform: translateY(-2px); }
+        .sv-proc-label { min-width: 1.6rem; height: 1.6rem; padding: 0 .4rem; border-radius: 999px; display: grid; place-items: center; background: var(--navy-900); color: var(--goud); font-size: .78rem; font-weight: 700; }
+        .sv-proc-klaar .sv-proc-beeld { width: 132px; border-color: var(--goud); box-shadow: 0 0 0 3px rgba(197,160,89,.18); }
+        .sv-proc-klaar .sv-proc-label { background: var(--goud); color: var(--navy-950); }
+        .sv-proc-compact .sv-proc-beeld { width: 86px; }
+        .sv-proc-compact .sv-proc-klaar .sv-proc-beeld { width: 112px; }
+        .sv-proc-pijl { color: var(--goud); font-size: 1.6rem; line-height: 1; padding-bottom: 1.6rem; font-weight: 600; }
+        .sv-stap.sv-flits { box-shadow: 0 0 0 3px var(--goud), var(--schaduw); transition: box-shadow .3s; }
+        @media (max-width: 560px) {
+            .sv-proc { padding: .9rem; }
+            .sv-proc-beeld { width: 86px; }
+            .sv-proc-klaar .sv-proc-beeld { width: 108px; }
+            .sv-proc-pijl { font-size: 1.3rem; }
+        }
+
         /* Vouwmodus */
         body.sv-modus-open { overflow: hidden; }
         .sv-modus {
@@ -158,6 +193,15 @@
         .sv-m-voortgang button { flex: 1; height: .4rem; border: 0; border-radius: 999px; background: rgba(255,255,255,.18); cursor: pointer; padding: 0; }
         .sv-m-voortgang button.klaar { background: rgba(197,160,89,.6); }
         .sv-m-voortgang button.nu { background: var(--goud); }
+        .sv-m-voortgang button { position: relative; overflow: hidden; }
+        .sv-m-voortgang button.nu:has(.sv-m-vul) { background: rgba(255,255,255,.18); }
+        .sv-m-vul { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--goud); border-radius: 999px; animation: sv-vul linear forwards; }
+        @keyframes sv-vul { to { width: 100%; } }
+        .sv-m-film {
+            margin-left: auto; flex: none; min-height: 2.9rem; padding: 0 1.1rem; cursor: pointer; border-radius: 999px;
+            border: 1px solid rgba(197,160,89,.6); background: rgba(255,255,255,.08); color: #fff; font: inherit; font-size: .9rem; font-weight: 600;
+        }
+        .sv-m-film.speelt { background: var(--goud); color: var(--navy-950); border-color: var(--goud); }
         .sv-m-beeld {
             display: block; width: 100%; border: 0; cursor: pointer; padding: .75rem;
             background: var(--papier); border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(197,160,89,.35);
@@ -266,7 +310,10 @@
     const TALEN = ["nl", "fr", "en"];
     const SLEUTEL_TAAL = "nac-lang";
     const SLEUTEL_FAV = "eac-v3-servet-fav";
-    const RUSTIG = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const RUSTIG_SYS = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let stil = null;                       // null = bewegend; "start" of "eind" = stilstaand beeld (procedurestrook)
+    const isRustig = () => RUSTIG_SYS || stil !== null;
+    let filmModus = false;                 // true = tekening voor de doorlopende animatie (zonder pijlen en lijnen)
 
     const TEKST = {
         titel:      ["Servetvouwen", "Pliage de serviettes", "Napkin folding"],
@@ -313,6 +360,13 @@
         opnieuw:    ["Speel opnieuw af", "Rejouer", "Play again"],
         eindeTitel: ["Klaar! Zo hoort het eruit te zien", "Terminé ! Voici le résultat", "Done! This is how it should look"],
         nogEens:    ["Nog een keer", "Encore une fois", "Once more"],
+        zoVouw:     ["Zo vouw je hem", "Comment le plier", "How to fold it"],
+        film:       ["Bekijk als film", "Voir en film", "Watch as film"],
+        pauze:      ["Pauze", "Pause", "Pause"],
+        procedure:  ["De hele procedure", "Toute la procédure", "The whole procedure"],
+        procUitleg: ["Van plat servet tot eindresultaat. Tik op een stand om naar die stap te gaan.", "De la serviette à plat au résultat final. Touchez une étape pour y aller.", "From flat napkin to final result. Tap a stage to jump to that step."],
+        start0:     ["Start", "Départ", "Start"],
+        naarStap:   ["Naar stap", "Aller à l'étape", "Go to step"],
         tikHerhaal: ["Tik op de tekening om de beweging opnieuw te zien", "Touchez le dessin pour revoir le mouvement", "Tap the drawing to replay the movement"]
     };
 
@@ -354,41 +408,77 @@
         return `<path class="sv-pijl" d="M${x1} ${y1} Q${(mx - dy / l * b).toFixed(1)} ${(my + dx / l * b).toFixed(1)} ${x2} ${y2}"/>`;
     }
 
+    // Een omgevouwen laag komt net iets korter te liggen dan de laag eronder,
+    // zodat je ziet dat er een laag onder zit (zoals bij echte stof).
+    const leesPunten = (s) => s.trim().split(/\s+/).map((p) => p.split(",").map(Number));
+    function inkorten(f) {
+        const van = leesPunten(f.van), naar = leesPunten(f.naar);
+        if (van.length !== naar.length) return f.naar;
+        const vast = naar.filter((p, i) => Math.abs(p[0] - van[i][0]) < 0.01 && Math.abs(p[1] - van[i][1]) < 0.01);
+        if (vast.length < 2) return f.naar;
+        const [a, b] = [vast[0], vast.find((p) => Math.hypot(p[0] - vast[0][0], p[1] - vast[0][1]) > 1)];
+        if (!b) return f.naar;
+        const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+        return naar.map((p) => {
+            const t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2;
+            const vx = a[0] + t * dx, vy = a[1] + t * dy;
+            const ax = p[0] - vx, ay = p[1] - vy, d = Math.hypot(ax, ay);
+            if (d < 8) return p.join(",");
+            const k = (d - Math.min(4, d * 0.06)) / d;
+            return (vx + ax * k).toFixed(1) + "," + (vy + ay * k).toFixed(1);
+        }).join(" ");
+    }
+
     function flap(f) {
         const [a, b] = f.t || [0.2, 0.55];
-        const beweeg = (attr) => RUSTIG ? "" : `<animate attributeName="${attr}" values="${f.van};${f.van};${f.naar};${f.naar}" keyTimes="${kt(a, b)}" ${herhaal}/>`;
+        if (!f.vorm && !f.achter && !f.kleur) f = Object.assign({}, f, { naar: inkorten(f) });
+        if (stil === "start") f = Object.assign({}, f, { naar: f.van, kleur: f.kleur === "rol" || f.vorm ? f.kleur : "stof" });
+        const beweeg = (attr) => isRustig() ? "" : `<animate attributeName="${attr}" values="${f.van};${f.van};${f.naar};${f.naar}" keyTimes="${kt(a, b)}" ${herhaal}/>`;
         if (f.vorm === "lijn") {
-            return `<polyline class="sv-zigzag" points="${RUSTIG ? f.naar : f.van}">${beweeg("points")}</polyline>`;
+            return `<polyline class="sv-zigzag" points="${isRustig() ? f.naar : f.van}">${beweeg("points")}</polyline>`;
         }
         const soort = f.kleur || "vouw";
         const midden = ((a + b) / 2).toFixed(3);
         if (soort === "rol") {
-            return `<polygon points="${RUSTIG ? f.naar : f.van}" fill="url(#sv-g-rol)" class="sv-rand">${beweeg("points")}</polygon>`;
+            return `<polygon points="${isRustig() ? f.naar : f.van}" fill="url(#sv-g-rol)" class="sv-rand">${beweeg("points")}</polygon>`;
         }
         if (soort === "stof") {
-            return `<polygon points="${RUSTIG ? f.naar : f.van}" fill="${WIT}" class="sv-rand">${beweeg("points")}</polygon>`;
+            return `<polygon points="${isRustig() ? f.naar : f.van}" fill="${WIT}" class="sv-rand">${beweeg("points")}</polygon>`;
         }
         const tweede = soort === "om" ? ACHTERKANT : GOUD;
-        const kleur = RUSTIG ? "" : `<animate attributeName="fill" values="${WIT};${tweede}" keyTimes="0;${midden}" calcMode="discrete" ${herhaal}/>`;
-        return `<polygon points="${RUSTIG ? f.naar : f.van}" fill="${RUSTIG ? tweede : WIT}" class="sv-rand">${beweeg("points")}${kleur}</polygon>`;
+        const kleur = isRustig() ? "" : `<animate attributeName="fill" values="${WIT};${tweede}" keyTimes="0;${midden}" calcMode="discrete" ${herhaal}/>`;
+        return `<polygon points="${isRustig() ? f.naar : f.van}" fill="${isRustig() ? tweede : WIT}" class="sv-rand">${beweeg("points")}${kleur}</polygon>`;
     }
 
-    function tekenStap(b) {
+    function tekenStap(b, gelaagd) {
         const delen = [];
-        const rustig = (x) => RUSTIG ? (x || "").replace(/<animate(Transform)?\b[^>]*\/>/g, "") : (x || "");
+        const rustig = (x) => isRustig() ? (x || "").replace(/<animate(Transform)?\b[^>]*\/>/g, "") : (x || "");
         const flappen = b.flappen || [];
         delen.push(rustig(b.onder));
         // Flappen die naar achteren gaan, liggen onder de rest
         flappen.filter((f) => f.achter).forEach((f) => delen.push(flap(Object.assign({}, f, { kleur: f.kleur || "om" }))));
+        // Onderlaag: laat zien dat het servet na de eerste vouw uit meerdere lagen bestaat
+        if (gelaagd && b.lagen !== false) {
+            (b.basis || []).forEach(([, p]) => delen.push(`<polygon points="${p}" fill="${WIT}" class="sv-rand-dun" transform="translate(3 3)"/>`));
+            flappen.filter((f) => f.kleur === "om").forEach((f) => delen.push(`<polygon points="${f.van}" fill="${WIT}" class="sv-rand-dun" transform="translate(3 3)">${isRustig() ? "" : `<animate attributeName="points" values="${f.van};${f.van};${f.naar};${f.naar}" keyTimes="${kt((f.t || [0.2, 0.55])[0], (f.t || [0.2, 0.55])[1])}" ${herhaal}/>`}</polygon>`));
+        }
         (b.basis || []).forEach(([soort, p]) => delen.push(`<polygon points="${p}" fill="${soort === "mooi" ? GOUD : WIT}" class="sv-rand"/>`));
         delen.push(rustig(b.extra));
         // Gestippeld doel: waar het omgevouwen deel moet komen te liggen
         flappen.forEach((f) => {
-            if (f.achter || f.vorm === "lijn" || f.kleur === "stof" || f.kleur === "om") return;
+            if (stil || filmModus || f.achter || f.vorm === "lijn" || f.kleur === "stof" || f.kleur === "om") return;
             delen.push(`<polygon points="${f.naar}" class="sv-doel"/>`);
         });
         flappen.filter((f) => !f.achter).forEach((f) => delen.push(flap(f)));
         delen.push(rustig(b.boven));
+        if (stil === "start") {
+            const vlakken = (b.basis || []).map(([, p]) => p).concat(flappen.filter((f) => !f.vorm && f.kleur !== "rol").map((f) => f.van));
+            const rand = vlakken.map((p) => `<polygon points="${p}" fill="#fff" stroke="#0f1c3f" stroke-width="4" stroke-linejoin="round"/>`).join("");
+            const vul = vlakken.map((p) => `<polygon points="${p}" fill="#fff" stroke="#fff" stroke-width="2"/>`).join("");
+            return `<svg class="sv-teken" viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${rand}${vul}</svg>`;
+        }
+        if (filmModus) return `<svg class="sv-teken" viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${delen.join("")}</svg>`;
+        if (stil) return `<svg class="sv-teken" viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${delen.join("")}${b.om && stil === "eind" ? "" : ""}</svg>`;
         (b.lijnen || []).forEach(([x1, y1, x2, y2]) => delen.push(`<line class="sv-lijn" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`));
         (b.pijlen || []).forEach((p) => delen.push(pijl.apply(null, p)));
         (b.nrs || []).forEach(([x, y, n]) => delen.push(`<g class="sv-nr"><circle cx="${x}" cy="${y}" r="9"/><text x="${x}" y="${y + 4}">${n}</text></g>`));
@@ -401,7 +491,109 @@
         blok.querySelectorAll("svg.sv-teken").forEach((s) => { try { s.setCurrentTime(0); s.unpauseAnimations(); } catch (e) {} });
     }
 
-    const stapBeeld = (v, s) => s.beeld ? tekenStap(s.beeld) : v.resultaat;
+    // =========================================================
+    // DOORLOPENDE ANIMATIE: alle stappen achter elkaar, eindigt op het resultaat
+    // =========================================================
+    const FILM_SNELHEID = 1;               // 1 = zelfde tempo als de losse stappen
+    const FILM_EINDE = 2500;               // zo lang blijft het eindresultaat staan (ms)
+    let filmTimer = null, filmFrame = null;
+    const stopFilm = () => {
+        if (filmTimer) { clearTimeout(filmTimer); filmTimer = null; }
+        if (filmFrame) { cancelAnimationFrame(filmFrame); filmFrame = null; }
+    };
+
+    // Welk deel van een stap echt beweegt (in seconden), zodat de film niet stilstaat
+    function bereik(b) {
+        const ts = (b.flappen || []).map((f) => f.t || [0.2, 0.55]);
+        const a = ts.length ? Math.min.apply(null, ts.map((x) => x[0])) : 0.12;
+        const e = ts.length ? Math.max.apply(null, ts.map((x) => x[1])) : 0.72;
+        return [Math.max(0, a * DUUR - 0.1), e * DUUR + 0.35];
+    }
+
+    function filmHTML(v) {
+        filmModus = true;
+        const lagen = v.stappen.map((st, k) => st.beeld
+            ? `<div class="sv-film-laag" data-k="${k}" data-van="${bereik(st.beeld)[0]}" data-tot="${bereik(st.beeld)[1]}">${tekenStap(st.beeld, k > 0)}</div>` : "").join("");
+        filmModus = false;
+        return `<div class="sv-film" id="film">${lagen}<div class="sv-film-laag sv-film-eind" data-k="eind">${v.resultaat}</div>
+            <div class="sv-film-onder"><span id="filmTekst"></span>
+            <button type="button" class="sv-film-knop" id="filmKnop" aria-label="${esc(T("pauze"))}">❚❚</button></div></div>`;
+    }
+
+    function startFilm(v) {
+        stopFilm();
+        const film = $("film");
+        if (!film) return;
+        const lagen = Array.from(film.querySelectorAll(".sv-film-laag"));
+        const n = v.stappen.length;
+        if (RUSTIG_SYS) { lagen.forEach((l) => l.classList.toggle("aan", l.dataset.k === "eind")); $("filmTekst").textContent = T("resultaat"); $("filmKnop").hidden = true; return; }
+        let i = 0, pauze = false, klaar = false;
+        function toon() {
+            const laag = lagen[i];
+            lagen.forEach((l) => l.classList.toggle("aan", l === laag));
+            if (laag.dataset.k === "eind") {
+                // Eén keer afspelen: blijf op het eindresultaat staan
+                $("filmTekst").textContent = T("klaar");
+                klaar = true;
+                $("filmKnop").textContent = "↺";
+                $("filmKnop").setAttribute("aria-label", T("opnieuw"));
+                return;
+            }
+            const k = Number(laag.dataset.k), van = Number(laag.dataset.van), tot = Number(laag.dataset.tot);
+            $("filmTekst").textContent = T("stapVan", k + 1, n) + " · " + tk(v.stappen[k].titel);
+            const s = laag.querySelector("svg");
+            // Zelf de klok van de tekening bijhouden, zodat de film sneller kan lopen
+            try { s.pauseAnimations(); s.setCurrentTime(van); } catch (e) {}
+            const begin = performance.now();
+            const tik = (nu) => {
+                const t = van + (nu - begin) / 1000 * FILM_SNELHEID;
+                try { s.setCurrentTime(Math.min(t, tot)); } catch (e) {}
+                if (t >= tot) { filmFrame = null; volgende(); } else filmFrame = requestAnimationFrame(tik);
+            };
+            filmFrame = requestAnimationFrame(tik);
+        }
+        function volgende() { if (pauze) return; i = Math.min(i + 1, lagen.length - 1); toon(); }
+        $("filmKnop").onclick = () => {
+            if (klaar) {                       // opnieuw afspelen vanaf stap 1
+                klaar = false; pauze = false; i = 0;
+                $("filmKnop").textContent = "❚❚"; $("filmKnop").setAttribute("aria-label", T("pauze"));
+                stopFilm(); toon(); return;
+            }
+            pauze = !pauze;
+            $("filmKnop").textContent = pauze ? "▶" : "❚❚";
+            $("filmKnop").setAttribute("aria-label", pauze ? T("film") : T("pauze"));
+            stopFilm();
+            if (!pauze) volgende();
+        };
+        toon();
+    }
+
+    // Procedurestrook: start, de stand na elke stap, en het eindresultaat
+    function procedure(v) {
+        const items = [];
+        const eerste = v.stappen[0];
+        if (eerste && eerste.beeld) {
+            stil = "start"; items.push({ beeld: tekenStap(eerste.beeld, false), label: T("start0"), k: 0 }); stil = null;
+        }
+        v.stappen.forEach((st, k) => {
+            if (!st.beeld) return;
+            stil = "eind"; items.push({ beeld: tekenStap(st.beeld, k > 0), label: String(k + 1), k }); stil = null;
+        });
+        items.push({ beeld: v.resultaat, label: "✓", k: v.stappen.length - 1, klaar: true });
+        return `<section class="sv-proc" aria-label="${esc(T("procedure"))}">
+            <h3 class="sv-stappen-kop">${T("procedure")}</h3>
+            <p class="sv-proc-uitleg">${T("procUitleg")}</p>
+            <ol class="sv-proc-rij${items.length > 7 ? " sv-proc-compact" : ""}">${items.map((it, i) => `
+                <li class="sv-proc-item${it.klaar ? " sv-proc-klaar" : ""}">
+                    <button type="button" class="sv-proc-knop" data-naar="${it.k}" aria-label="${esc(T("naarStap"))} ${it.k + 1}">
+                        <span class="sv-proc-beeld">${it.beeld}</span>
+                        <span class="sv-proc-label">${it.label}</span>
+                    </button>
+                </li>`).join('<li class="sv-proc-pijl" aria-hidden="true">›</li>')}</ol>
+        </section>`;
+    }
+
+    const stapBeeld = (v, s) => s.beeld ? tekenStap(s.beeld, v.stappen.indexOf(s) > 0) : v.resultaat;
 
     // ---------- Taal ----------
     function zetTaal(t) {
@@ -444,6 +636,7 @@
     }
 
     function tekenOverzicht() {
+        stopFilm();
         $("hero").innerHTML = `
             <p class="hero-sub">${T("heroSub")}</p>
             <h2>${T("heroTitel")}</h2>
@@ -521,9 +714,9 @@
 
         $("inhoud").innerHTML = `
             <section class="sv-intro">
-                <div class="sv-intro-beeld">${v.resultaat}</div>
+                <div class="sv-intro-beeld">${filmHTML(v)}</div>
                 <div>
-                    <h3>${T("resultaat")}</h3>
+                    <h3>${T("zoVouw")}</h3>
                     <div class="sv-feiten">
                         <div class="sv-feit"><b>${T("niveau")}</b><span>${T(v.niveau)}</span></div>
                         <div class="sv-feit"><b>${T("tijd")}</b><span>± ${v.minuten} ${T("min")}</span></div>
@@ -539,7 +732,7 @@
             </div>
             <ol class="sv-stappen">
                 ${v.stappen.map((s, k) => `
-                <li class="sv-stap${k === n - 1 ? " sv-klaar" : ""}">
+                <li class="sv-stap${k === n - 1 ? " sv-klaar" : ""}" id="stap-${k}">
                     <button type="button" class="sv-stap-beeld" data-k="${k}" title="${esc(T("tikHerhaal"))}" aria-label="${esc(T("opnieuw"))}">
                         <span class="sv-stap-nr" aria-hidden="true">${k === n - 1 ? "✓" : k + 1}</span>
                         ${stapBeeld(v, s)}
@@ -558,7 +751,12 @@
             </div>`;
 
         $("favDetail").addEventListener("click", () => { wisselFav(v.id); tekenDetail(v); });
+        startFilm(v);
         $("startModus").addEventListener("click", () => openModus(v, 0));
+        $("inhoud").querySelectorAll(".sv-proc-knop").forEach((b) => b.addEventListener("click", () => {
+            const doel = document.getElementById("stap-" + b.dataset.naar);
+            if (doel) { doel.scrollIntoView({ behavior: "smooth", block: "center" }); doel.classList.add("sv-flits"); setTimeout(() => doel.classList.remove("sv-flits"), 1200); }
+        }));
         $("inhoud").querySelectorAll(".sv-stap-beeld").forEach((b) => b.addEventListener("click", () => {
             const st = v.stappen[Number(b.dataset.k)];
             if (st.beeld) herstart(b); else openModus(v, Number(b.dataset.k));
@@ -568,10 +766,11 @@
     // =========================================================
     // VOUWMODUS: één stap tegelijk, groot, met vegen en pijltjestoetsen
     // =========================================================
-    const modus = { open: false, vouw: null, stap: 0, laatsteFocus: null };
+    const modus = { open: false, vouw: null, stap: 0, laatsteFocus: null, auto: false, timer: null };
+    const stopTimer = () => { if (modus.timer) { clearTimeout(modus.timer); modus.timer = null; } };
 
-    function openModus(v, k) {
-        modus.open = true; modus.vouw = v; modus.stap = k || 0;
+    function openModus(v, k, auto) {
+        modus.open = true; modus.vouw = v; modus.stap = k || 0; modus.auto = !!auto;
         modus.laatsteFocus = document.activeElement;
         $("modus").hidden = false;
         document.body.classList.add("sv-modus-open");
@@ -579,24 +778,34 @@
         $("modusSluit").focus();
     }
     function sluitModus() {
+        stopTimer(); modus.auto = false;
         modus.open = false;
         $("modus").hidden = true;
         document.body.classList.remove("sv-modus-open");
         if (modus.laatsteFocus) try { modus.laatsteFocus.focus(); } catch (e) {}
     }
-    function gaNaar(k) {
+    function gaNaar(k, doorFilm) {
         const n = modus.vouw.stappen.length;
         if (k < 0 || k > n) return;           // n = eindscherm
+        if (!doorFilm) modus.auto = false;    // zelf bladeren = film pauzeren
         modus.stap = k;
         tekenModus();
     }
+    function wisselFilm() {
+        modus.auto = !modus.auto;
+        if (modus.auto && modus.stap >= modus.vouw.stappen.length) modus.stap = 0;
+        tekenModus();
+    }
+
+    // Hoe lang een stap in de film duurt: één volledige beweging, of 3,5 s voor een stilstaand beeld
+    const duurStap = (s) => (s && s.beeld ? DUUR * 1000 + 400 : 3500);
 
     function tekenModus() {
         const v = modus.vouw, n = v.stappen.length, k = modus.stap;
         const einde = k === n;
         const s = einde ? null : v.stappen[k];
         const balkjes = v.stappen.map((_, j) =>
-            `<button type="button" class="${j < k ? "klaar" : j === k ? "nu" : ""}" data-k="${j}" aria-label="${T("stapVan", j + 1, n)}"></button>`).join("");
+            `<button type="button" class="${j < k ? "klaar" : j === k ? "nu" : ""}" data-k="${j}" aria-label="${T("stapVan", j + 1, n)}">${j === k && modus.auto ? `<span class="sv-m-vul" style="animation-duration:${duurStap(v.stappen[j])}ms"></span>` : ""}</button>`).join("");
 
         $("modusInhoud").innerHTML = `
             <div class="sv-m-kop">
@@ -625,6 +834,9 @@
             </div>`;
 
         $("modusSluit").onclick = sluitModus;
+        stopTimer();
+        if (modus.auto && !einde) modus.timer = setTimeout(() => gaNaar(k + 1, true), duurStap(s));
+        if (modus.auto && einde) modus.auto = false;
         $("modusVorige").onclick = () => gaNaar(k - 1);
         if ($("modusVolgende")) $("modusVolgende").onclick = () => gaNaar(k + 1);
         if ($("modusOpnieuw")) $("modusOpnieuw").onclick = () => gaNaar(0);

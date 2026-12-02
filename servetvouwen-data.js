@@ -131,13 +131,13 @@
                         "Tournez le carré, coins libres en haut. Rabattez d'abord le côté gauche d'un tiers (1), puis le côté droit par-dessus (2).",
                         "Turn the square so the loose corners are at the top. First fold the left third in (1), then the right third over it (2)."),
                     beeld: {
-                        basis: [["stof", "105,40 135,40 135,140 105,140"]],
+                        basis: [["stof", "108.3,55 131.7,55 131.7,125 108.3,125"]],
                         flappen: [
-                            { van: "75,40 105,40 105,140 75,140", naar: "135,40 105,40 105,140 135,140", t: [0.12, 0.38] },
-                            { van: "135,40 165,40 165,140 135,140", naar: "105,40 135,40 135,140 105,140", t: [0.5, 0.76] }
+                            { van: "85,55 108.3,55 108.3,125 85,125", naar: "131.7,55 108.3,55 108.3,125 131.7,125", t: [0.12, 0.38] },
+                            { van: "131.7,55 155,55 155,125 131.7,125", naar: "108.3,55 131.7,55 131.7,125 108.3,125", t: [0.5, 0.76] }
                         ],
-                        lijnen: [[105, 40, 105, 140], [135, 40, 135, 140]],
-                        pijlen: [[82, 28, 128, 28, -12], [158, 152, 112, 152, -12]], nrs: [[70, 28, 1], [170, 152, 2]]
+                        lijnen: [[108.3, 55, 108.3, 125], [131.7, 55, 131.7, 125]],
+                        pijlen: [[90, 42, 126, 42, -12], [150, 140, 114, 140, -12]], nrs: [[78, 42, 1], [162, 140, 2]]
                     }
                 },
                 {
@@ -693,13 +693,13 @@
                 },
                 {
                     titel: t("Linkerkant in de zak", "Côté gauche dans la poche", "Left side into the pocket"),
-                    tekst: t("Draai weer om en doe hetzelfde met de andere kant: naar het midden vouwen en de punt in de zak stoppen. De muts is nu rond gesloten.",
-                        "Retournez à nouveau et faites de même avec l'autre côté : rabattre vers le milieu et glisser la pointe dans la poche. La mitre est fermée en rond.",
-                        "Turn over again and do the same on the other side: fold to the middle and tuck the point into the pocket. The hat is now closed in a round."),
+                    tekst: t("Draai weer om. Aan deze kant steekt nog één punt uit: stop die ook diep in de zak (de open rand). De muts is nu rond gesloten.",
+                        "Retournez à nouveau. De ce côté, une pointe dépasse encore : glissez-la aussi bien au fond de la poche (le bord ouvert). La mitre est fermée en rond.",
+                        "Turn over again. One point still sticks out on this side: tuck it deep into the pocket (the open edge) as well. The hat is now closed in a round."),
                     beeld: {
-                        basis: [["stof", "120,55 190,55 190,90 155,90"]],
-                        flappen: [{ van: "120,55 50,55 85,90 50,125 120,125", naar: "120,55 190,55 155,90 190,125 120,125" }],
-                        lijnen: [[120, 50, 120, 130]], pijlen: [[50, 148, 184, 148, 18]], om: true
+                        basis: [["stof", "120,55 190,55 155,90 155,125 120,125"]],
+                        flappen: [{ van: "155,90 190,125 155,125", naar: "155,90 120,125 155,125", achter: true, t: [0.2, 0.6] }],
+                        lijnen: [[155, 84, 155, 130]], pijlen: [[196, 136, 132, 140, -14]], om: true
                     }
                 },
                 {
@@ -748,8 +748,11 @@
                         "Commencez à un bout et enroulez le boudin sur lui-même comme une coquille d'escargot. La pointe libre reste en dessous.",
                         "Start at one end and coil the roll around itself like a snail shell. The free point stays underneath."),
                     beeld: {
-                        basis: [["stof", "95,95 145,95 120,70"]],
-                        flappen: [{ van: "30,95 210,95 210,115 30,115", naar: "168,95 210,95 210,115 168,115", kleur: "rol", t: [0.15, 0.7] }],
+                        basis: [],
+                        flappen: [
+                            { van: "95,95 145,95 120,70", naar: "146,98 190,98 168,76", kleur: "stof", t: [0.15, 0.7] },
+                            { van: "30,95 210,95 210,115 30,115", naar: "168,95 210,95 210,115 168,115", kleur: "rol", t: [0.15, 0.7] }
+                        ],
                         boven: `<circle cx="168" cy="105" r="4" fill="url(#sv-g-rol)" class="sv-rand"><animate attributeName="r" values="4;4;26;26" keyTimes="0;0.15;0.7;1" dur="${DUUR}s" repeatCount="indefinite"/></circle>` +
                             `<path d="M168 105 m-4 0 a4 4 0 1 1 8 0 a8 8 0 1 1 -16 0 a12 12 0 1 1 24 0 a16 16 0 1 1 -32 0" class="sv-plooi"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.4;0.7;1" dur="${DUUR}s" repeatCount="indefinite"/></path>`,
                         pijlen: [[40, 130, 150, 130, 14]]
@@ -868,12 +871,12 @@
                 "Prenez une serviette ferme et bien repassée : plus les plis sont nets, mieux les pétales tiennent.",
                 "Use a sturdy, well-ironed napkin: the sharper the folds, the better the petals stay up."),
             resultaat: svg(bordTop(120, 90, 84),
-                [45, 135, 225, 315].map((h) => `<path transform="rotate(${h} 120 90)" d="M100 76 Q120 20 140 76 Z" fill="url(#sv-g-stof2)" class="sv-rand"/>`).join(""),
-                [0, 90, 180, 270].map((h) => `<path transform="rotate(${h} 120 90)" d="M88 72 Q120 2 152 72 Z" fill="url(#sv-g-stof)" class="sv-rand"/><path transform="rotate(${h} 120 90)" d="M120 26 V66" class="sv-plooi"/>`).join(""),
-                `<polygon points="120,62 148,90 120,118 92,90" fill="url(#sv-g-stof2)" class="sv-rand"/>`,
+                [45, 135, 225, 315].map((h) => `<path transform="rotate(${h} 120 90)" d="M120 90 C104 74 106 44 120 30 C134 44 136 74 120 90 Z" fill="url(#sv-g-stof2)" class="sv-rand"/>`).join(""),
+                [0, 90, 180, 270].map((h) => `<path transform="rotate(${h} 120 90)" d="M120 90 C94 70 96 28 120 12 C144 28 146 70 120 90 Z" fill="url(#sv-g-stof)" class="sv-rand"/><path transform="rotate(${h} 120 90)" d="M120 24 V66" class="sv-plooi"/>`).join(""),
+                `<polygon points="120,64 146,90 120,116 94,90" fill="url(#sv-g-stof2)" class="sv-rand"/>`,
                 schaduw(122, 96, 20, 12),
                 `<ellipse cx="120" cy="90" rx="20" ry="14" fill="url(#sv-g-goud)" class="sv-rand"/>`,
-                `<path d="M108 86 Q120 80 132 86 M110 93 Q120 88 130 93" stroke="#f3d9a8" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>`)
+                `<path d="M108 86 Q120 80 132 86 M110 93 Q120 88 130 93" stroke="#f3e3c0" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>`)
         },
         {
             id: "paradijsvogel", niveau: "gevorderd", minuten: 4, video: "",
@@ -1442,8 +1445,8 @@
             resultaat: svg(bordZij(), schaduw(122, 148, 30, 6),
                 `<path d="M100 148 L104 70 L120 22 L136 70 L140 148 Q120 154 100 148 Z" fill="url(#sv-g-rol)" class="sv-rand"/>`,
                 `<path d="M104 70 L120 26 L118 80 Z" fill="url(#sv-g-stof2)" class="sv-rand-dun"/>`,
-                `<path d="M106 76 Q86 84 70 108 Q92 100 118 82 Z" fill="url(#sv-g-stof)" class="sv-rand"/>`,
-                `<path d="M134 76 Q154 84 170 108 Q148 100 122 82 Z" fill="url(#sv-g-stof)" class="sv-rand"/>`,
+                `<path d="M104 74 Q78 80 72 116 Q92 100 118 84 Z" fill="url(#sv-g-stof)" class="sv-rand"/>`,
+                `<path d="M136 74 Q162 80 168 116 Q148 100 122 84 Z" fill="url(#sv-g-stof)" class="sv-rand"/>`,
                 `<path d="M112 100 Q120 110 128 100 M108 128 Q120 136 132 128" class="sv-plooi"/>`)
         },
         {
@@ -1526,7 +1529,8 @@
                         basis: [["stof", "50,140 170,140 64,102"]],
                         onder: groei("M150 136 L186 128 L188 134 L152 140 Z", "M150 138 Q168 96 150 50 L160 46 Q180 98 160 140 Z", 0.2, 0.6, 'fill="#ead9b0" class="sv-rand"'),
                         flappen: [],
-                        boven: `<path d="M64 102 L52 92 L66 96 Z" fill="#fff" class="sv-rand-dun"/>`
+                        boven: `<path d="M64 102 L50 88 L58 104 Z" fill="#fff" class="sv-rand-dun"/>` +
+                            `<path d="M150 52 L136 58 L152 60 Z" fill="#fff" class="sv-rand-dun" opacity="1"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.55;0.65;1" dur="${DUUR}s" repeatCount="indefinite"/></path>`
                     }
                 },
                 {
