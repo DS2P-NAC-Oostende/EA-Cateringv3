@@ -118,12 +118,15 @@ document.addEventListener("eac-klaar", () => {
     return qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true });
   }
 
+  var LOGO = "nac-logo.png";
+  try { if (localStorage.getItem("nac-thema") === "uit") LOGO = "nac-logo-normaal.png"; } catch (e) {}
+
   function label(soort, kop, cat, url, t) {
     const d = document.createElement("div");
     d.className = "label " + soort;
     d.dataset.url = url;
     d.innerHTML = `<span class="cat"></span><span class="titel"></span>${qrSvg(url)}
-      <span class="scan"><img src="nac-logo.png" alt="">${SCAN[t]}</span>`;
+      <span class="scan"><img src="${LOGO}" alt="">${SCAN[t]}</span>`;
     d.querySelector(".cat").textContent = cat;
     d.querySelector(".titel").textContent = kop;
     return d;
