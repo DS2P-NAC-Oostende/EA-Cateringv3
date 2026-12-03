@@ -329,3 +329,9 @@ footer {
     .merk h1 { font-size: 1.15rem; }
     .merk-logo { width: 2.5rem; height: 2.5rem; }
 }
+
+/* Thema-schakelaar (kerstthema aan/uit) */
+.thema-btn { margin-left: auto; flex: none; min-width: 2.2rem; height: 2rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.4); background: transparent; color: #fff; font-size: 1rem; cursor: pointer; }
+.thema-btn + .lang-switch { margin-left: .5rem; }
+.thema-btn:hover { border-color: var(--goud); }
+.thema-btn.active { background: var(--goud); color: var(--navy-950); border-color: var(--goud); }
