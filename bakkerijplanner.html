@@ -101,7 +101,7 @@ body.fs #bel{display:block;position:fixed;top:1px;right:250px;z-index:61}body.fs
 @media(max-width:760px){.modal.wide .rcp{grid-template-columns:1fr}}
 .neg{padding:2px 8px;font-size:12px;margin-left:6px}#warn li{margin:3px 0}.negt{margin-top:6px}
 </style></head><body>
-<header><a href="index.html" class="noprint" title="Terug naar de app" style="color:inherit;text-decoration:none;font-size:20px;padding:0 8px 0 2px">←</a><h1>Bakkerijplanner <small>· NAC EA Catering</small></h1><span id="wb" class="noprint"></span><button id="undo" class="noprint" title="Laatste wijziging ongedaan maken" style="display:none">↶</button><button id="srt" class="noprint" title="Rijen op tijd sorteren">⇅</button><button id="bel" class="noprint" title="Melder aan of uit">🔕</button><button id="big" class="noprint" title="Rooster vergroten (volledig scherm)">⛶</button><button id="gear" class="noprint" title="Menu en instellingen">⚙</button></header>
+<header><a href="index.html" class="noprint" title="Terug naar de app" style="color:inherit;text-decoration:none;font-size:20px;padding:0 8px 0 2px">←</a><h1>Bakkerijplanner <small>· NAC EA Catering</small></h1><span id="wb" class="noprint"></span><button id="undo" class="noprint" title="Laatste wijziging ongedaan maken" style="display:none">↶</button><button id="srt" class="noprint" title="Rijen op tijd sorteren">⇅</button><button id="bel" class="noprint" title="Melder aan of uit">🔕</button><button id="big" class="noprint" title="Rooster vergroten (volledig scherm)">⛶</button><button id="bst" class="noprint" title="Zet deze planning op de bestellijst">🧾</button><button id="gear" class="noprint" title="Menu en instellingen">⚙</button></header>
 <div id="warn"></div>
 <div id="pt"></div><div id="grid"></div><div id="dz" class="noprint"><b>Drag and drop</b><span>sleep hier een strookje naartoe met ⠴, of tik op een naam in de lijst eronder</span></div><div id="pleg"><span><i style="background:var(--g)"></i>kneden</span><span><i style="background:var(--y)"></i>rijzen</span><span><i style="background:var(--b)"></i>handeling</span><span><i style="background:var(--r)"></i>afbakken</span><span><i style="background:#f0a040"></i>oven opwarmen</span><span><i style="background:#999"></i>wisseltijd oven</span><span><i style="background:#9ec5e8"></i>afkoelen</span><span><i style="background:#ccc"></i>pauze</span><span>1 blokje = 5 minuten</span></div>
 <div id="pal" class="noprint"><input type="search" id="q" placeholder="Strookjes: tik op een naam om toe te voegen, of sleep ⠿ — zoek hier…"><div class="chips" id="chips"></div></div>
@@ -199,6 +199,20 @@ function nuLijn(ds,de,z){const d=new Date(),m=d.getHours()*60+d.getMinutes();
  if(m<ds||m>de)return '';
  return _t('<i class="nu" title="nu ')+fm(m)+'" style="left:'+(m-ds)/5*z+'px"></i>'}
 $('#srt').onclick=()=>{if(S.items.length<2)return;snap();S.items.sort((a,b)=>a.start-b.start);save();render();toast(_t('Rijen op tijd gesorteerd'),1)};
+// Koppeling met de bestellijst: elk strookje is één bereiding (1×) van zijn product.
+// Het aantal per product wordt opgeteld bij wat al op de bestellijst staat.
+const BST_SLEUTEL='eac-v3-bestellijst';
+$('#bst').onclick=()=>{
+  const teller={};
+  S.items.forEach(it=>{const p=D.P[it.key];if(p)teller[p.rid]=(teller[p.rid]||0)+1});
+  const ids=Object.keys(teller);
+  if(!ids.length){toast(_t('Geen strookjes om op de bestellijst te zetten'));return}
+  let o={};try{o=JSON.parse(localStorage.getItem(BST_SLEUTEL))||{}}catch(e){}
+  if(!Array.isArray(o.keuze))o.keuze=[];
+  ids.forEach(id=>{const k=o.keuze.find(x=>x&&x.id===id);if(k)k.keer=Number(k.keer||1)+teller[id];else o.keuze.push({id,keer:teller[id]})});
+  try{localStorage.setItem(BST_SLEUTEL,JSON.stringify(o))}catch(e){}
+  toast(_t('Op de bestellijst gezet: ')+ids.length+_t(' producten'),1);
+};
 function negTerug(){return S.neg.length?'<div class="negt"><button class="sec neg" data-negterug="1">↺ '+_t('Genegeerde meldingen terugzetten')+' ('+S.neg.length+')</button></div>':''}
 function negeer(t){if(S.neg.indexOf(t)<0)S.neg.push(t);if(S.neg.length>200)S.neg.shift();save();render()}
 function negKlik(e){const b=e.target.closest('[data-neg]');if(b){negeer(LASTW[+b.dataset.neg]);return true}
