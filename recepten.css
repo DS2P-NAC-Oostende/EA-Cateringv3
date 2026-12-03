@@ -295,4 +295,12 @@ details[open].rc-paneel summary::after { transform: rotate(-135deg); }
 
 /* Hoeveel keer op de bestellijst (0,5x, 1x, 1,5x ...) */
 .rc-factor-label { display: inline-flex; align-items: center; gap: .4rem; font-size: .9rem; }
-.rc-factor { font: inherit; padding: .4rem .5rem; border-radius: 8px; border: 1px solid #c9b98f; background: #fff; }
+.rc-factor-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; width: 100%; }
+.rc-factor-label { font-size: .9rem; color: #555; }
+.rc-stepper { display: inline-flex; align-items: center; border: 1px solid #c9b98f; border-radius: 999px; overflow: hidden; background: #fff; }
+.rc-stap { width: 2.4rem; height: 2.2rem; border: 0; background: transparent; font-size: 1.2rem; cursor: pointer; }
+.rc-stap:hover { background: #f4eee0; }
+.rc-stap-waarde { min-width: 3.4rem; text-align: center; font-weight: 600; }
+.rc-personen-label { display: inline-flex; align-items: center; gap: .4rem; font-size: .9rem; color: #555; }
+.rc-personen { width: 4.5rem; padding: .35rem .4rem; border-radius: 8px; border: 1px solid #c9b98f; font: inherit; }
+.rc-factor-uit { color: #7a5c12; font-weight: 600; }

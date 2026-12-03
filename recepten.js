@@ -37,7 +37,7 @@
     const TEKST = {
         nl: {
             tabVideos: "Instructievideo's", tabRecepten: "Recepten", tabBestellijst: "Bestellijst",
-            opBestellijst: "Op de bestellijst", factorLabel: "Hoeveel keer", factorUitleg: "1\u00d7 = basisrecept", staatErop: n => `Staat erop (${n}\u00d7)`, bestellijstTitel: "NAC Performance Support | EA Catering \u2013 Bestellijst", titel: "NAC Performance Support | EA Catering – Recepten",
+            opBestellijst: "Op de bestellijst", factorLabel: "Hoeveelheid", personenLabel: "of voor", personen: "personen", porties: "porties", factorUitleg: "1\u00d7 = basisrecept", staatErop: n => `Staat erop (${n}\u00d7)`, bestellijstTitel: "NAC Performance Support | EA Catering \u2013 Bestellijst", titel: "NAC Performance Support | EA Catering – Recepten",
             sub: "Navy Academy Oostende",
             kop: "Zoek een recept",
             intro: "Typ een recept of ingrediënt, of kies hieronder een hoofdgroep. Bij een gouden afspeelknop hoort een instructievideo.",
@@ -60,7 +60,7 @@
         },
         fr: {
             tabVideos: "Vidéos d'instruction", tabRecepten: "Recettes", tabBestellijst: "Liste de commande",
-            opBestellijst: "Sur la liste de commande", factorLabel: "Combien de fois", factorUitleg: "1\u00d7 = recette de base", staatErop: n => `Sur la liste (${n}\u00d7)`, bestellijstTitel: "NAC Performance Support | EA Catering \u2013 Liste de commande", titel: "NAC Performance Support | EA Catering – Recettes",
+            opBestellijst: "Sur la liste de commande", factorLabel: "Quantit\u00e9", personenLabel: "ou pour", personen: "personnes", porties: "portions", factorUitleg: "1\u00d7 = recette de base", staatErop: n => `Sur la liste (${n}\u00d7)`, bestellijstTitel: "NAC Performance Support | EA Catering \u2013 Liste de commande", titel: "NAC Performance Support | EA Catering – Recettes",
             sub: "Navy Academy Oostende",
             kop: "Rechercher une recette",
             intro: "Tapez une recette ou un ingrédient, ou choisissez un groupe ci-dessous. Un bouton doré renvoie à une vidéo d'instruction. Les recettes sont en néerlandais.",
@@ -83,7 +83,7 @@
         },
         en: {
             tabVideos: "Instruction videos", tabRecepten: "Recipes", tabBestellijst: "Order list",
-            opBestellijst: "Add to order list", factorLabel: "How many times", factorUitleg: "1\u00d7 = base recipe", staatErop: n => `On the list (${n}\u00d7)`, bestellijstTitel: "NAC Performance Support | EA Catering \u2013 Order list", titel: "NAC Performance Support | EA Catering – Recipes",
+            opBestellijst: "Add to order list", factorLabel: "Quantity", personenLabel: "or for", personen: "people", porties: "portions", factorUitleg: "1\u00d7 = base recipe", staatErop: n => `On the list (${n}\u00d7)`, bestellijstTitel: "NAC Performance Support | EA Catering \u2013 Order list", titel: "NAC Performance Support | EA Catering – Recipes",
             sub: "Navy Academy Oostende",
             kop: "Find a recipe",
             intro: "Type a recipe or ingredient, or choose a group below. A gold play button links to an instruction video. The recipes are in Dutch.",
@@ -131,6 +131,29 @@
     // ---------- Toestand ----------
     let recepten = null, boeken = [], aan = new Set();
     let groep = null, cat = null, techniek = null, limiet = PER_KEER, actief = null, laadBezig = null;
+    let factor = 1;     // hoeveel keer het recept op de bestellijst komt (0,5 stappen, of via personen)
+    const fmtF = (n) => { const s = String(Math.round(Number(n) * 100) / 100); return taalNu() === "en" ? s : s.replace(".", ","); };
+    function factorUI() {
+        const w = document.getElementById("rcFactorWaarde"); if (!w) return;
+        const basis = actief && window.BESTELLIJST ? window.BESTELLIJST.basisPorties(actief) : null;
+        w.textContent = fmtF(factor) + "\u00d7";
+        const lab = document.getElementById("rcPersLabel"), pers = document.getElementById("rcPersonen"), uit = document.getElementById("rcPersUit");
+        if (lab) lab.parentElement.hidden = !basis;
+        if (basis && pers && document.activeElement !== pers) pers.value = Math.round(basis * factor);
+        if (basis && uit) uit.textContent = `= ${fmtF(basis * factor)} ${T().porties}`;
+    }
+    function stapFactor(d) {
+        factor = d > 0 ? Math.floor(factor * 2 + 1e-6) / 2 + 0.5 : Math.max(0.5, Math.ceil(factor * 2 - 1e-6) / 2 - 0.5);
+        factorUI();
+    }
+    function persAantal(v) {
+        const basis = actief && window.BESTELLIJST ? window.BESTELLIJST.basisPorties(actief) : null;
+        const n = Number(String(v).replace(",", "."));
+        if (!basis || !(n > 0)) return;
+        factor = n / basis;
+        const w = document.getElementById("rcFactorWaarde"); if (w) w.textContent = fmtF(factor) + "\u00d7";
+        const uit = document.getElementById("rcPersUit"); if (uit) uit.textContent = `= ${fmtF(n)} ${T().porties}`;
+    }
 
     const view = document.getElementById("receptenView");
     const tabVideos = document.getElementById("tabVideos");
@@ -224,9 +247,10 @@
             const v = e.target.closest("[data-video]"); if (v) return speel(v.dataset.video);
             if (e.target.closest("#rcTerug")) return terugStap("recept");
             if (e.target.closest("#rcPrint")) return window.print();
+            if (e.target.closest("#rcMin")) return stapFactor(-1);
+            if (e.target.closest("#rcPlus")) return stapFactor(1);
             if (e.target.closest("#rcOpLijst")) {        // recept op de bestellijst zetten
-                const f = Number(document.getElementById("rcFactor")?.value) || 1;
-                window.BESTELLIJST.voegToe(actief, f);
+                window.BESTELLIJST.voegToe(actief, factor);
                 return;
             }
             const d = e.target.closest("#rcDeel");
@@ -378,6 +402,7 @@
 
     function toonRecept(id, zonderScroll, opnieuw) {
         const r = recepten.find(x => x.id === id); if (!r) return;
+        if (actief !== id) factor = 1;
         actief = id;
         const perStap = {};
         (r.videos || []).forEach(([v, s]) => { (perStap[s] = perStap[s] || []).push(v); });
@@ -414,7 +439,7 @@
                     <ol class="rc-stappen">${stappen}</ol>
                     ${r.tips ? `<div class="rc-kader"><b>${esc(T().tip)}</b>${r.tips.map(t => esc(t.charAt(0).toUpperCase() + t.slice(1))).join("<br>")}</div>` : ""}
                     <div class="rc-kader"><b>${esc(T().aandacht)}</b>${esc(v ? v.o : r.note)}</div>
-                    <div class="rc-acties"><button type="button" class="rc-knop" id="rcPrint">${esc(T().print)}</button><button type="button" class="rc-knop rc-licht" id="rcDeel">${esc(T().deel)}</button>${blBeschikbaar ? `<label class="rc-factor-label" title="${esc(T().factorUitleg)}">${esc(T().factorLabel)} <select id="rcFactor" class="rc-factor" aria-label="${esc(T().factorLabel)}">${[0.5, 1, 1.5, 2, 3].map(f => `<option value="${f}"${f === 1 ? " selected" : ""}>${String(f).replace(".", taalNu() === "en" ? "." : ",")}\u00d7</option>`).join("")}</select></label><button type="button" class="rc-knop bl-opknop" id="rcOpLijst">${esc(T().opBestellijst)}</button>` : ""}</div>
+                    <div class="rc-acties"><button type="button" class="rc-knop" id="rcPrint">${esc(T().print)}</button><button type="button" class="rc-knop rc-licht" id="rcDeel">${esc(T().deel)}</button>${blBeschikbaar ? `<div class="rc-factor-wrap"><span class="rc-factor-label">${esc(T().factorLabel)}</span><div class="rc-stepper"><button type="button" class="rc-stap" id="rcMin" aria-label="\u22120,5">\u2212</button><output id="rcFactorWaarde" class="rc-stap-waarde" title="${esc(T().factorUitleg)}">${fmtF(factor)}\u00d7</output><button type="button" class="rc-stap" id="rcPlus" aria-label="+0,5">+</button></div><label class="rc-personen-label" hidden><span id="rcPersLabel">${esc(T().personenLabel)}</span> <input type="number" id="rcPersonen" min="1" step="1" inputmode="numeric" class="rc-personen" aria-label="${esc(T().personen)}"> <span>${esc(T().personen)}</span> <small id="rcPersUit" class="rc-factor-uit"></small></label></div><button type="button" class="rc-knop bl-opknop" id="rcOpLijst">${esc(T().opBestellijst)}</button>` : ""}</div>
                 </section>
             </div>`;
         const wasDicht = el.hidden;
@@ -423,6 +448,7 @@
         document.getElementById("rcMelding").hidden = true;
         zetStand();
         zetOpLijstKnop();
+        factorUI();
         if (wasDicht && !opnieuw) stapIn("recept");
         if (!zonderScroll || !opnieuw) window.scrollTo(0, 0);
     }
@@ -598,12 +624,17 @@
     // Het tools-menu opent het bestellijstscherm hiermee.
     window.EAC_OPEN_TAB = openTab;
 
+    // Personen invullen: de factor volgt vanzelf (40 personen bij basis 30 = 1,33x)
+    document.addEventListener("input", (e) => {
+        if (e.target.id === "rcPersonen") persAantal(e.target.value);
+    });
+
     // Knop onder een recept: tekst en teller laten kloppen
     function zetOpLijstKnop() {
         const knop = document.getElementById("rcOpLijst");
         if (!knop || !actief || !window.BESTELLIJST) return;
         const n = window.BESTELLIJST.aantalVoor(actief);
-        knop.textContent = n ? T().staatErop(String(n).replace(".", taalNu() === "en" ? "." : ",")) : T().opBestellijst;
+        knop.textContent = n ? T().staatErop(fmtF(n)) : T().opBestellijst;
         if (n) knop.dataset.aantal = n; else delete knop.dataset.aantal;
         knop.classList.toggle("rc-licht", n > 0);
     }

@@ -191,9 +191,9 @@
     const taalNu = () => { let t = "nl"; try { t = localStorage.getItem("nac-lang") || "nl"; } catch (e) {} return TEKST[t] ? t : "nl"; };
     const T = () => TEKST[taalNu()];
     // Hoeveelheid 1x, 0,5x, 1,5x ...: met komma (nl/fr) of punt (en)
-    const fmtGetal = (n) => { const s = String(Math.round(Number(n) * 10) / 10); return taalNu() === "en" ? s : s.replace(".", ","); };
-    // Factor in stappen van een half, nooit lager dan 0,5
-    const naarFactor = (x) => { const n = Math.round((Number(String(x).replace(",", ".")) || 1) * 2) / 2; return n >= 0.5 ? n : 0.5; };
+    const fmtGetal = (n) => { const s = String(Math.round(Number(n) * 100) / 100); return taalNu() === "en" ? s : s.replace(".", ","); };
+    // Factor (2 decimalen, bv. 1,33 bij 40 personen op basis 30), nooit lager dan 0,5
+    const naarFactor = (x) => { const n = Math.round((Number(String(x).replace(",", ".")) || 1) * 100) / 100; return n >= 0.5 ? n : 0.5; };
     // Naam van een receptgroep in de gekozen taal (zelfde lijst als recepten.js)
     const receptGroep = (g) => (T().receptgroepen || {})[g] || g;
     // Naam van een productgroep in de gekozen taal (vertalingen in producten.js)
@@ -643,7 +643,7 @@
             return `<tr>
                 <td><span class="r-naam">${veilig(r.name)}</span>
                     <span class="r-bron">${veilig(receptGroep(r.group || ""))}${r.book ? " · " + veilig(r.book) : ""} · ${veilig(basisTekst(r))}</span></td>
-                <td><input type="number" min="0.5" step="0.5" value="${maal}" data-keer="${veilig(id)}" aria-label="${veilig(T().hoeVaakLabel(r.name))}"> &times;</td>
+                <td><input type="number" min="0.5" step="0.5" value="${Math.round(maal * 100) / 100}" data-keer="${veilig(id)}" aria-label="${veilig(T().hoeVaakLabel(r.name))}"> &times;</td>
                 <td class="bl-porties">${p
                     ? `<b>${veilig(T().opbrengst(maal * p, T().eenheid(eenheidVan(r))))}</b><small>${veilig(T().keerMaal(maal, p))}</small>`
                     : `<b>${veilig(T().bereidingen(maal))}</b><small>${veilig(T().geenPorties)}</small>`}</td>
@@ -938,6 +938,8 @@
         // Vanaf een recept toevoegen (de knop onder het recept)
         voegToe: function (id, keer) { koppelData(); voegToe(id, keer); },
         // Hoe vaak staat dit recept op de lijst? 0 = er niet op
+        // Hoeveel porties levert 1x op? (null = niet bekend, bv. volgens bronrecept)
+        basisPorties: function (id) { koppelData(); const r = PER_ID[id]; return r ? portiesPerKeer(r) : null; },
         aantalVoor: function (id) { const k = keuze.find((x) => x.id === id); return k ? Number(k.keer) || 1 : 0; },
         // Hoeveel recepten staan er in totaal op? (voor het tellertje op de tabknop)
         aantal: function () { return keuze.length; },
