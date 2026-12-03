@@ -37,7 +37,7 @@
     const TEKST = {
         nl: {
             tabVideos: "Instructievideo's", tabRecepten: "Recepten", tabBestellijst: "Bestellijst",
-            opBestellijst: "Op de bestellijst", staatErop: n => `Staat erop (${n}\u00d7)`, bestellijstTitel: "NAC Performance Support | EA Catering \u2013 Bestellijst", titel: "NAC Performance Support | EA Catering – Recepten",
+            opBestellijst: "Op de bestellijst", factorLabel: "Hoeveel keer", factorUitleg: "1\u00d7 = basisrecept", staatErop: n => `Staat erop (${n}\u00d7)`, bestellijstTitel: "NAC Performance Support | EA Catering \u2013 Bestellijst", titel: "NAC Performance Support | EA Catering – Recepten",
             sub: "Navy Academy Oostende",
             kop: "Zoek een recept",
             intro: "Typ een recept of ingrediënt, of kies hieronder een hoofdgroep. Bij een gouden afspeelknop hoort een instructievideo.",
@@ -60,7 +60,7 @@
         },
         fr: {
             tabVideos: "Vidéos d'instruction", tabRecepten: "Recettes", tabBestellijst: "Liste de commande",
-            opBestellijst: "Sur la liste de commande", staatErop: n => `Sur la liste (${n}\u00d7)`, bestellijstTitel: "NAC Performance Support | EA Catering \u2013 Liste de commande", titel: "NAC Performance Support | EA Catering – Recettes",
+            opBestellijst: "Sur la liste de commande", factorLabel: "Combien de fois", factorUitleg: "1\u00d7 = recette de base", staatErop: n => `Sur la liste (${n}\u00d7)`, bestellijstTitel: "NAC Performance Support | EA Catering \u2013 Liste de commande", titel: "NAC Performance Support | EA Catering – Recettes",
             sub: "Navy Academy Oostende",
             kop: "Rechercher une recette",
             intro: "Tapez une recette ou un ingrédient, ou choisissez un groupe ci-dessous. Un bouton doré renvoie à une vidéo d'instruction. Les recettes sont en néerlandais.",
@@ -83,7 +83,7 @@
         },
         en: {
             tabVideos: "Instruction videos", tabRecepten: "Recipes", tabBestellijst: "Order list",
-            opBestellijst: "Add to order list", staatErop: n => `On the list (${n}\u00d7)`, bestellijstTitel: "NAC Performance Support | EA Catering \u2013 Order list", titel: "NAC Performance Support | EA Catering – Recipes",
+            opBestellijst: "Add to order list", factorLabel: "How many times", factorUitleg: "1\u00d7 = base recipe", staatErop: n => `On the list (${n}\u00d7)`, bestellijstTitel: "NAC Performance Support | EA Catering \u2013 Order list", titel: "NAC Performance Support | EA Catering – Recipes",
             sub: "Navy Academy Oostende",
             kop: "Find a recipe",
             intro: "Type a recipe or ingredient, or choose a group below. A gold play button links to an instruction video. The recipes are in Dutch.",
@@ -225,7 +225,8 @@
             if (e.target.closest("#rcTerug")) return terugStap("recept");
             if (e.target.closest("#rcPrint")) return window.print();
             if (e.target.closest("#rcOpLijst")) {        // recept op de bestellijst zetten
-                window.BESTELLIJST.voegToe(actief);
+                const f = Number(document.getElementById("rcFactor")?.value) || 1;
+                window.BESTELLIJST.voegToe(actief, f);
                 return;
             }
             const d = e.target.closest("#rcDeel");
@@ -413,7 +414,7 @@
                     <ol class="rc-stappen">${stappen}</ol>
                     ${r.tips ? `<div class="rc-kader"><b>${esc(T().tip)}</b>${r.tips.map(t => esc(t.charAt(0).toUpperCase() + t.slice(1))).join("<br>")}</div>` : ""}
                     <div class="rc-kader"><b>${esc(T().aandacht)}</b>${esc(v ? v.o : r.note)}</div>
-                    <div class="rc-acties"><button type="button" class="rc-knop" id="rcPrint">${esc(T().print)}</button><button type="button" class="rc-knop rc-licht" id="rcDeel">${esc(T().deel)}</button>${blBeschikbaar ? `<button type="button" class="rc-knop bl-opknop" id="rcOpLijst">${esc(T().opBestellijst)}</button>` : ""}</div>
+                    <div class="rc-acties"><button type="button" class="rc-knop" id="rcPrint">${esc(T().print)}</button><button type="button" class="rc-knop rc-licht" id="rcDeel">${esc(T().deel)}</button>${blBeschikbaar ? `<label class="rc-factor-label" title="${esc(T().factorUitleg)}">${esc(T().factorLabel)} <select id="rcFactor" class="rc-factor" aria-label="${esc(T().factorLabel)}">${[0.5, 1, 1.5, 2, 3].map(f => `<option value="${f}"${f === 1 ? " selected" : ""}>${String(f).replace(".", taalNu() === "en" ? "." : ",")}\u00d7</option>`).join("")}</select></label><button type="button" class="rc-knop bl-opknop" id="rcOpLijst">${esc(T().opBestellijst)}</button>` : ""}</div>
                 </section>
             </div>`;
         const wasDicht = el.hidden;
@@ -602,7 +603,7 @@
         const knop = document.getElementById("rcOpLijst");
         if (!knop || !actief || !window.BESTELLIJST) return;
         const n = window.BESTELLIJST.aantalVoor(actief);
-        knop.textContent = n ? T().staatErop(n) : T().opBestellijst;
+        knop.textContent = n ? T().staatErop(String(n).replace(".", taalNu() === "en" ? "." : ",")) : T().opBestellijst;
         if (n) knop.dataset.aantal = n; else delete knop.dataset.aantal;
         knop.classList.toggle("rc-licht", n > 0);
     }

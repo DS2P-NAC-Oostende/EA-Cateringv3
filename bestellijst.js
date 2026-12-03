@@ -54,9 +54,9 @@
             stap2: "Gekozen recepten", nietsGekozen: "Nog niets gekozen.", vulIn: "Vul in hoe vaak je elk recept maakt.",
             kolRecept: "Recept", kolHoeVaak: "Hoe vaak", kolLevertOp: "Levert op", verwijderen: "Verwijderen",
             hoeVaakLabel: (naam) => `Hoe vaak maak je ${naam}`, verwijderLabel: (naam) => `${naam} verwijderen`,
-            porties: (n) => `${n} porties`, keerMaal: (a, b) => `${a} \u00d7 ${b}`,
-            opbrengst: (n, e) => `${n} ${e}`, eenheid: (e) => e,
-            bereidingen: (n) => `${n} bereiding${n > 1 ? "en" : ""}`, geenPorties: "aantal porties niet in het boek",
+            porties: (n) => `${fmtGetal(n)} porties`, keerMaal: (a, b) => `${fmtGetal(a)} \u00d7 ${b}`,
+            opbrengst: (n, e) => `${fmtGetal(n)} ${e}`, eenheid: (e) => e,
+            bereidingen: (n) => `${fmtGetal(n)} bereiding${n > 1 ? "en" : ""}`, geenPorties: "aantal porties niet in het boek",
             basisPorties: (n) => `1\u00d7 = ${n} porties`, basisOpbrengst: (n, e) => `1\u00d7 = ${n} ${e}`,
             basisBron: "1\u00d7 = \u00e9\u00e9n bereiding volgens het bronrecept",
             stap3: "Bestellijst", afdrukken: "Afdrukken (A4)", excel: "Excel-bestand (CSV)",
@@ -100,9 +100,9 @@
             stap2: "Recettes choisies", nietsGekozen: "Rien de choisi pour l'instant.", vulIn: "Indiquez combien de fois vous pr\u00e9parez chaque recette.",
             kolRecept: "Recette", kolHoeVaak: "Combien de fois", kolLevertOp: "Donne", verwijderen: "Supprimer",
             hoeVaakLabel: (naam) => `Combien de fois pr\u00e9parez-vous ${naam}`, verwijderLabel: (naam) => `Supprimer ${naam}`,
-            porties: (n) => `${n} portions`, keerMaal: (a, b) => `${a} \u00d7 ${b}`,
-            bereidingen: (n) => `${n} pr\u00e9paration${n > 1 ? "s" : ""}`, geenPorties: "nombre de portions absent du livre",
-            opbrengst: (n, e) => `${n} ${e}`,
+            porties: (n) => `${fmtGetal(n)} portions`, keerMaal: (a, b) => `${fmtGetal(a)} \u00d7 ${b}`,
+            bereidingen: (n) => `${fmtGetal(n)} pr\u00e9paration${n > 1 ? "s" : ""}`, geenPorties: "nombre de portions absent du livre",
+            opbrengst: (n, e) => `${fmtGetal(n)} ${e}`,
             eenheid: (e) => ({ porties: "portions", stuks: "pi\u00e8ces", broden: "pains", broodjes: "petits pains",
                 plakken: "tranches", taarten: "tartes", cakes: "cakes", bodems: "fonds", koeken: "biscuits",
                 punten: "parts", stokken: "baguettes", vlaaien: "tartes", croissants: "croissants",
@@ -151,9 +151,9 @@
             stap2: "Chosen recipes", nietsGekozen: "Nothing chosen yet.", vulIn: "Enter how many times you make each recipe.",
             kolRecept: "Recipe", kolHoeVaak: "How often", kolLevertOp: "Yields", verwijderen: "Remove",
             hoeVaakLabel: (naam) => `How many times do you make ${naam}`, verwijderLabel: (naam) => `Remove ${naam}`,
-            porties: (n) => `${n} portions`, keerMaal: (a, b) => `${a} \u00d7 ${b}`,
-            bereidingen: (n) => `${n} batch${n > 1 ? "es" : ""}`, geenPorties: "portion count not in the book",
-            opbrengst: (n, e) => `${n} ${e}`,
+            porties: (n) => `${fmtGetal(n)} portions`, keerMaal: (a, b) => `${fmtGetal(a)} \u00d7 ${b}`,
+            bereidingen: (n) => `${fmtGetal(n)} batch${n > 1 ? "es" : ""}`, geenPorties: "portion count not in the book",
+            opbrengst: (n, e) => `${fmtGetal(n)} ${e}`,
             eenheid: (e) => ({ porties: "portions", stuks: "pieces", broden: "loaves", broodjes: "rolls",
                 plakken: "slices", taarten: "tarts", cakes: "cakes", bodems: "bases", koeken: "biscuits",
                 punten: "slices", stokken: "baguettes", vlaaien: "tarts", croissants: "croissants",
@@ -190,6 +190,10 @@
     };
     const taalNu = () => { let t = "nl"; try { t = localStorage.getItem("nac-lang") || "nl"; } catch (e) {} return TEKST[t] ? t : "nl"; };
     const T = () => TEKST[taalNu()];
+    // Hoeveelheid 1x, 0,5x, 1,5x ...: met komma (nl/fr) of punt (en)
+    const fmtGetal = (n) => { const s = String(Math.round(Number(n) * 10) / 10); return taalNu() === "en" ? s : s.replace(".", ","); };
+    // Factor in stappen van een half, nooit lager dan 0,5
+    const naarFactor = (x) => { const n = Math.round((Number(String(x).replace(",", ".")) || 1) * 2) / 2; return n >= 0.5 ? n : 0.5; };
     // Naam van een receptgroep in de gekozen taal (zelfde lijst als recepten.js)
     const receptGroep = (g) => (T().receptgroepen || {})[g] || g;
     // Naam van een productgroep in de gekozen taal (vertalingen in producten.js)
@@ -639,7 +643,7 @@
             return `<tr>
                 <td><span class="r-naam">${veilig(r.name)}</span>
                     <span class="r-bron">${veilig(receptGroep(r.group || ""))}${r.book ? " · " + veilig(r.book) : ""} · ${veilig(basisTekst(r))}</span></td>
-                <td><input type="number" min="1" step="1" value="${maal}" data-keer="${veilig(id)}" aria-label="${veilig(T().hoeVaakLabel(r.name))}"> &times;</td>
+                <td><input type="number" min="0.5" step="0.5" value="${maal}" data-keer="${veilig(id)}" aria-label="${veilig(T().hoeVaakLabel(r.name))}"> &times;</td>
                 <td class="bl-porties">${p
                     ? `<b>${veilig(T().opbrengst(maal * p, T().eenheid(eenheidVan(r))))}</b><small>${veilig(T().keerMaal(maal, p))}</small>`
                     : `<b>${veilig(T().bereidingen(maal))}</b><small>${veilig(T().geenPorties)}</small>`}</td>
@@ -853,7 +857,7 @@
             const v = e.target.closest("[data-keer]");
             if (!v) return;
             const k = keuze.find((x) => x.id === v.dataset.keer);
-            if (k) { k.keer = Math.max(1, Math.round(Number(v.value) || 1)); tekenLijst(); bewaar(); tekenPorties(v, k);
+            if (k) { k.keer = naarFactor(v.value); tekenLijst(); bewaar(); tekenPorties(v, k);
                      if (typeof window.BESTELLIJST.bijWijziging === "function") window.BESTELLIJST.bijWijziging(); }
         });
         $("blPrint").addEventListener("click", () => window.print());

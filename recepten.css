@@ -292,3 +292,7 @@ details[open].rc-paneel summary::after { transform: rotate(-135deg); }
     color: var(--goud-tekst); border-bottom: 1px solid var(--goud);
 }
 .rc-deelkop:first-child td { padding-top: .2rem; }
+
+/* Hoeveel keer op de bestellijst (0,5x, 1x, 1,5x ...) */
+.rc-factor-label { display: inline-flex; align-items: center; gap: .4rem; font-size: .9rem; }
+.rc-factor { font: inherit; padding: .4rem .5rem; border-radius: 8px; border: 1px solid #c9b98f; background: #fff; }
