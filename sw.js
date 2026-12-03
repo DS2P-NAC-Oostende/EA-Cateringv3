@@ -30,7 +30,7 @@ const BESTANDEN = [
     "./omrekenen.css", "./omrekenen.js", "./watertemperatuur.js", "./thema.css", "./thema.js",
     "./tools.css", "./tools.js", "./bakkerijplanner.html", "./bakkerijplanner.js",
     "./servetvouwen.html", "./servetvouwen.js", "./servetvouwen-data.js",
-    "./nac-logo.png", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
+    "./nac-logo.png", "./nac-logo-normaal.png", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
     "./qr.html", "./qrcode.js",
     "./manifest.json", "./versie.json"
 ];

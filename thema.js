@@ -46,7 +46,8 @@
         var css = document.getElementById("themaCss");
         if (css) css.disabled = uit;
         document.documentElement.classList.toggle("thema-uit", uit);
-        if (uit) haalSneeuwWeg(); else maakSneeuw();
+        // Sneeuw alleen op pagina's die thema.css laden (de index); op de andere pagina's niet
+        if (css) { if (uit) haalSneeuwWeg(); else maakSneeuw(); }
         // Logo: bij thema uit het gewone embleem, bij thema aan het kerstembleem
         document.querySelectorAll(".merk-logo, .footer-logo").forEach(function (img) {
             img.setAttribute("src", uit ? "nac-logo-normaal.png" : "nac-logo.png");
