@@ -19,27 +19,26 @@
 // =============================================================
 (function () {
     "use strict";
-    const OPSLAG = "eac-v3-wt-";
     const TEKST = {
         nl: { label: "Watertemperatuur", titel: "Watertemperatuur deeg", sluit: "Sluiten",
               deeg: "Gewenste deegtemperatuur (°C)", bloem: "Bloemtemperatuur (°C)",
               uitkomst: "Water moet zijn", formule: "Formule: TW = 2 × TD − 2 × W − TB",
               noot: "De wrijvingstemperatuur is de opwarming door het draaien van het deeg; het boek rekent met 8 °C. Meet de bloemtemperatuur vlak voor het kneden.",
-              vul: "Vul alle drie de temperaturen in.",
+              vul: "Vul beide temperaturen in.",
               ijs: "Onder 0 °C kan niet: gebruik ijswater of ijs en/of een koudere bloem.",
               koud: "Erg koud water: gebruik ijswater of ijs.", heet: "Boven 40 °C doodt het water de gist: gebruik koeler water." },
         fr: { label: "Température de l'eau", titel: "Température de l'eau", sluit: "Fermer",
               deeg: "Température de pâte souhaitée (°C)", bloem: "Température de la farine (°C)",
               uitkomst: "L'eau doit être à", formule: "Formule : TE = 2 × TP − 2 × F − TF",
               noot: "La température de friction est l'échauffement dû au pétrissage ; le livre compte 8 °C. Mesurez la farine juste avant de pétrir.",
-              vul: "Indiquez les trois températures.",
+              vul: "Indiquez les deux températures.",
               ijs: "Sous 0 °C impossible : utilisez de l'eau glacée ou de la glace, ou une farine plus froide.",
               koud: "Eau très froide : utilisez de l'eau glacée ou de la glace.", heet: "Au-dessus de 40 °C l'eau tue la levure : utilisez de l'eau plus fraîche." },
         en: { label: "Water temperature", titel: "Dough water temperature", sluit: "Close",
               deeg: "Desired dough temperature (°C)", bloem: "Flour temperature (°C)",
               uitkomst: "Water should be", formule: "Formula: TW = 2 × TD − 2 × F − TF",
               noot: "Friction temperature is the warming caused by mixing; the book uses 8 °C. Measure the flour just before mixing.",
-              vul: "Enter all three temperatures.",
+              vul: "Enter both temperatures.",
               ijs: "Below 0 °C is not possible: use ice water or ice and/or colder flour.",
               koud: "Very cold water: use ice water or ice.", heet: "Above 40 °C the water kills the yeast: use cooler water." }
     };
@@ -115,7 +114,7 @@
 
     if (window.TOOLS && typeof window.TOOLS.voegToe === "function") {
         window.TOOLS.voegToe({
-            id: "watertemperatuur", orde: 20,
+            id: "watertemperatuur", orde: 30,
             label: { nl: TEKST.nl.label, fr: TEKST.fr.label, en: TEKST.en.label },
             icoon: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
             open: openPaneel

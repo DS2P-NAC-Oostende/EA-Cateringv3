@@ -16,7 +16,7 @@
 // telefoon zichzelf. Dat is de garantie.
 // =============================================================
 
-const VERSIE = "2026-12-03-2218-cdd3448";            // ROBOT-VERSIE (niet met de hand wijzigen)
+const VERSIE = "2026-12-03-2151-5ec102a";            // ROBOT-VERSIE (niet met de hand wijzigen)
 const PREFIX = "eac-v3-";          // eigen opslag: alle apps op dit adres delen één opslag
 const CACHE = PREFIX + VERSIE;
 
@@ -25,7 +25,7 @@ const BESTANDEN = [
     "./", "./index.html",
     "./styles.css", "./recepten.css",
     "./data.js", "./app.js", "./favorieten.js", "./recepten.js",
-    "./recepten-data.js", "./videos.js",
+    "./recepten-data.js", "./recepten-fr.js", "./videos.js",
     "./bestellijst.css", "./bestellijst.js", "./producten.js", "./bestellijst.html",
     "./omrekenen.css", "./omrekenen.js", "./watertemperatuur.js", "./thema.css", "./thema.js",
     "./tools.css", "./tools.js", "./bakkerijplanner.html", "./bakkerijplanner.js",

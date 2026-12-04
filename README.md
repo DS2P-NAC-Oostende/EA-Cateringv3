@@ -23,7 +23,7 @@ Let op: een sticker blijft werken als je titel of categorie wijzigt, maar niet a
 
 ## Tabblad Recepten
 
-Bovenaan staan twee tabbladen: **Instructievideo's** en **Recepten** (1082 recepten uit DGI 2024, Klein Vers 240e en Selamat Makan 1–3).
+Bovenaan staan twee tabbladen: **Instructievideo's** en **Recepten** (1171 recepten uit DGI 2024, Klein Vers 240e en Selamat Makan 1–3).
 Bij receptstappen met een bekende techniek staat een gouden knop naar de video; in het afspeelscherm staat omgekeerd "Bekijk … recepten met deze techniek".
 De knoppen zijn NL/FR/EN, de recepten zelf voorlopig alleen Nederlands.
 
@@ -57,6 +57,7 @@ Nieuw bestand in de hoofdmap? Zet het hier bij. De robot Controle waarschuwt als
 - `app.js`: tekent de videokaarten, zoeken, categorieën, taalkeuze en het afspeelscherm
 - `favorieten.js`: favorieten en bekeken-vinkjes
 - `recepten.js`, `recepten.css`: het tabblad Recepten (zoeken, hoofdgroepen, receptweergave, koppeling met de video's)
+- `recepten-fr.js`: Franse vertalingen van de bakkerijrecepten
 - `recepten-data.js`: alle recepten; wordt pas geladen als iemand het tabblad opent (gegenereerd, niet met de hand bewerken)
 - `omrekenen.js`, `omrekenen.css`: het omrekenpaneel (maten, temperatuur, porties)
 - `producten.js`: productnamen voor de bestellijst (verschillende schrijfwijzen worden als één product gezien)
@@ -68,7 +69,7 @@ Nieuw bestand in de hoofdmap? Zet het hier bij. De robot Controle waarschuwt als
 - `tools.js`, `tools.css`: het tools-menu in de tabbladenbalk
 - `thema.js`, `thema.css`: tijdelijk kerstthema (sneeuw, tot ca. 6 januari); het toestel met "minder beweging" krijgt geen sneeuw
 - `videos.js`: reservelijst als de Sheet niet bereikbaar is
-- `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`: app-iconen voor de telefoon; `nac-logo.png`: het NAC-logo in de kopbalk
+- `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`: app-iconen voor de telefoon; `nac-logo.png`: het NAC-logo in de kopbalk; `nac-logo-normaal.png`: het gewone logo als het kerstthema uit staat
 - `sw.js`, `manifest.json`: installeren als app op de telefoon; `sw.js` en `versie.json` worden door de robot Versie bijgewerkt
 - `qr.html`, `qrcode.js`: printbare QR-codes per video en categorie (qrcode.js: MIT-licentie, Kazuhiko Arase)
 
