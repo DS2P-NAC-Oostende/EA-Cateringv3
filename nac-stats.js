@@ -36,7 +36,7 @@
     // ---------- Instellen ----------
 
     // Hier het adres van de Apps Script-webapp invullen (eindigt op /exec).
-    var EINDPUNT = "https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFuqqE2_EeRiH5qfyE-BcJ-5UOc0BdtgSMB78Ki0DyHIiH0m0rI2CoWo1X1iU1nQzcCBPzJt5r4U_o-T2JM6UE8lVpaXa9JopRl0JGb1Pzab-7sAd68uFcyWgNe4P6jePoDN-28PsvwtnUlNCblIlL2OsYm4oo38wm83wjGawc7RZ4p1kzsIRx0A26RcTYHpIKWpl7DI5wTTE0qCe9dZkCmleFp1izCtXsQz9vWK4CrWz3zl80XYA5ywNepdqNFfgfhEsBvuZoOSIde6-R7COBv3tvtG-fX9zZIJ7JEOPSze7xUkc1WC_TWw4rOhSI4uhYdzk1Oap&lib=MFbsrPzaIGFX_BG8S1vlPW75tQ6JHOpU8";
+    var EINDPUNT = "https://script.google.com/macros/s/AKfycbx_SXeLWHj86bRZi9Q63i9ZbAXRTyF7XW-4SR8UNvPT85erlZwpmmTYfAe2ZVH3-2bRcQ/exec";
 
     // Welk stuk van het webadres hoort bij welke app. Staat de app ergens
     // anders, dan valt hij terug op "onbekend" en zie je dat in de admin.
