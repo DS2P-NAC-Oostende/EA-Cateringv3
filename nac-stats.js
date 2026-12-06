@@ -103,9 +103,14 @@
         }
         return "onbekend";
     }
-
+    
     function welkePagina() {
-        var deel = location.pathname.split("/").filter(Boolean).pop() || "index";
+        var pad = location.pathname;
+        // Een adres dat op / eindigt is het beginscherm. Zonder deze regel
+        // pakken we de mapnaam van de app ("ea-cateringv3") als paginanaam.
+        if (/\/$/.test(pad)) return "index";
+        var deel = pad.split("/").filter(Boolean).pop() || "index";
+        if (!/\.html?$/i.test(deel)) return "index";     // mapnaam, geen bestandsnaam
         return kort(deel.replace(/\.html?$/i, "").toLowerCase(), 40);
     }
 
