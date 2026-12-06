@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>NAC statistieken</title>
+<!--
+  =============================================================
+  NAC statistieken - admin
+  -------------------------------------------------------------
+  Deze pagina toont de cijfers van de vier EA-apps. Hij haalt die op
+  bij het Apps Script dat bij de Sheet "NAC - statistieken" hoort.
+
+  Het adres en de sleutel worden ALLEEN in deze browser bewaard, niet
+  in dit bestand en dus niet in de publieke repo. Open je de pagina op
+  een ander toestel, dan vul je ze daar opnieuw in.
+
+  Let op: iedereen kan dit bestand openen, maar zonder sleutel ziet
+  niemand cijfers. De gegevens zijn anoniem; er staat geen enkele naam in.
+  =============================================================
+-->
+<style>
+    :root {
+        color-scheme: light;
+        --papier: #f2efe8;
+        --kaart: #ffffff;
+        --inkt: #1c2840;
+        --inkt-zacht: #5b6474;
+        --lijn: #e0dacd;
+        --lijn-zacht: #ece7dc;
+        --goud: #c5a059;
+        --goud-diep: #7d5f26;
+        --marine: #1c2840;
+
+        /* gegevenskleuren: gevalideerd op CVD-afstand, licht en donker */
+        --staaf: #1c2840;          /* één reeks: merkinkt, maximale leesbaarheid */
+        --staaf-top: #c5a059;      /* de hoogste balk, altijd mét label */
+        --serie-1: #257de0;        /* catering */
+        --serie-2: #f47230;        /* nmw      */
+        --serie-3: #00b894;        /* tech     */
+        --serie-4: #f2a600;        /* deck     */
+        --nul: #ec4647;            /* zoekopdracht zonder resultaat */
+
+        --radius: 14px;
+        --schaduw: 0 1px 2px rgba(28, 40, 64, .06), 0 8px 24px -16px rgba(28, 40, 64, .25);
+    }
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-thema="licht"]) {
+            color-scheme: dark;
+            --papier: #0f1623;
+            --kaart: #141c2e;
+            --inkt: #e9ecf2;
+            --inkt-zacht: #9aa3b4;
+            --lijn: #27324a;
+            --lijn-zacht: #1d2740;
+            --goud: #d9bd84;
+            --goud-diep: #d9bd84;
+            --marine: #e9ecf2;
+            --staaf: #84b9f3;
+            --staaf-top: #d9bd84;
+            --serie-1: #338ced;
+            --serie-2: #e76624;
+            --serie-3: #00a888;
+            --serie-4: #d28e05;
+            --nul: #eb6263;
+            --schaduw: 0 1px 2px rgba(0, 0, 0, .4);
+        }
+    }
+    :root[data-thema="donker"] {
+        color-scheme: dark;
+        --papier: #0f1623; --kaart: #141c2e; --inkt: #e9ecf2; --inkt-zacht: #9aa3b4;
+        --lijn: #27324a; --lijn-zacht: #1d2740; --goud: #d9bd84; --goud-diep: #d9bd84;
+        --marine: #e9ecf2; --staaf: #84b9f3; --staaf-top: #d9bd84;
+        --serie-1: #338ced; --serie-2: #e76624; --serie-3: #00a888; --serie-4: #d28e05;
+        --nul: #eb6263; --schaduw: 0 1px 2px rgba(0, 0, 0, .4);
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+        margin: 0; background: var(--papier); color: var(--inkt);
+        font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        padding: 0 16px 64px;
+    }
+    h1, h2, h3 { line-height: 1.2; margin: 0; }
+
+    /* ---------- kop ---------- */
+    header.kop {
+        max-width: 1180px; margin: 0 auto; padding: 28px 0 20px;
+        display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: baseline;
+        border-bottom: 2px solid var(--goud);
+    }
+    header.kop h1 { font-size: 1.45rem; letter-spacing: -.01em; }
+    header.kop .plek {
+        font-size: .72rem; letter-spacing: .16em; text-transform: uppercase;
+        color: var(--inkt-zacht); font-weight: 600;
+    }
+    header.kop .rechts { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+    main { max-width: 1180px; margin: 0 auto; }
+
+    /* ---------- bedieningsrij ---------- */
+    .balk {
+        display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+        padding: 18px 0 4px;
+    }
+    .balk .groep { display: flex; gap: 2px; background: var(--lijn-zacht); padding: 3px; border-radius: 10px; }
+    button, select, input[type=text], input[type=password] {
+        font: inherit; color: inherit; border-radius: 8px; border: 1px solid var(--lijn);
+        background: var(--kaart); padding: 7px 12px;
+    }
+    button { cursor: pointer; }
+    button:hover { border-color: var(--goud); }
+    .groep button { border: 0; background: transparent; padding: 6px 13px; border-radius: 7px; color: var(--inkt-zacht); font-weight: 500; }
+    .groep button[aria-pressed=true] { background: var(--kaart); color: var(--inkt); font-weight: 600; box-shadow: var(--schaduw); }
+    .knop-sterk { background: var(--marine); color: var(--papier); border-color: var(--marine); font-weight: 600; }
+    :root[data-thema="donker"] .knop-sterk, :root:not([data-thema="licht"]) .knop-sterk { }
+    label.vink { display: inline-flex; gap: 7px; align-items: center; font-size: .9rem; color: var(--inkt-zacht); }
+    :focus-visible { outline: 2px solid var(--goud); outline-offset: 2px; }
+
+    /* ---------- kaarten ---------- */
+    .rooster { display: grid; gap: 16px; margin-top: 16px; }
+    .rooster.twee { grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); }
+    .rooster.drie { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .kaart {
+        background: var(--kaart); border: 1px solid var(--lijn); border-radius: var(--radius);
+        padding: 18px 18px 14px; box-shadow: var(--schaduw);
+    }
+    .kaart > .kaartkop {
+        display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px;
+    }
+    .kaart h2 { font-size: .95rem; letter-spacing: .01em; }
+    .kaart .uitleg { font-size: .82rem; color: var(--inkt-zacht); margin: 2px 0 14px; }
+    .kaart .wissel {
+        margin-left: auto; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase;
+        background: transparent; border: 0; color: var(--inkt-zacht); padding: 4px 6px; border-radius: 6px;
+    }
+    .kaart .wissel:hover { color: var(--inkt); background: var(--lijn-zacht); }
+
+    /* ---------- kerncijfers ---------- */
+    .cijfers { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(172px, 1fr)); margin-top: 18px; }
+    .cijfer {
+        background: var(--kaart); border: 1px solid var(--lijn); border-radius: var(--radius);
+        padding: 15px 16px; box-shadow: var(--schaduw);
+    }
+    .cijfer .naam { font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--inkt-zacht); font-weight: 600; }
+    .cijfer .waarde { font-size: 1.85rem; font-weight: 600; letter-spacing: -.02em; margin-top: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cijfer .onder { font-size: .8rem; color: var(--inkt-zacht); }
+
+    /* ---------- grafieken ---------- */
+    svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .as-lijn { stroke: var(--lijn); stroke-width: 1; }
+    .as-tekst { fill: var(--inkt-zacht); font-size: 11px; }
+    .legenda { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 12px; padding: 0; list-style: none; font-size: .84rem; }
+    .legenda li { display: inline-flex; align-items: center; gap: 7px; color: var(--inkt-zacht); }
+    .legenda i { width: 16px; height: 2px; border-radius: 2px; display: inline-block; }
+
+    /* ---------- balkenlijst ---------- */
+    .balken { display: grid; gap: 7px; }
+    .balkrij { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+    .balkrij .etiket { font-size: .87rem; display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .balkrij .etiket span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .balkrij .etiket img { width: 40px; height: 23px; border-radius: 3px; flex: none; background: var(--lijn-zacht); }
+    .balkrij .getal { font-variant-numeric: tabular-nums; font-weight: 600; font-size: .87rem; }
+    .balkrij .spoor { grid-column: 1 / -1; height: 8px; background: var(--lijn-zacht); border-radius: 4px; overflow: hidden; }
+    .balkrij .vul { height: 100%; background: var(--staaf); border-radius: 0 4px 4px 0; }
+    .balkrij:first-child .vul { background: var(--staaf-top); }
+    .balkrij a { color: inherit; text-decoration: none; }
+    .balkrij a:hover { text-decoration: underline; }
+
+    /* ---------- tabellen ---------- */
+    table { width: 100%; border-collapse: collapse; font-size: .87rem; }
+    th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--lijn-zacht); }
+    th { font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--inkt-zacht); font-weight: 600; }
+    td.getal, th.getal { text-align: right; font-variant-numeric: tabular-nums; padding-right: 0; }
+    tr.nul td { color: var(--nul); }
+    .tabelbak { max-height: 420px; overflow: auto; }
+
+    /* ---------- tooltip ---------- */
+    #tip {
+        position: fixed; z-index: 50; pointer-events: none; opacity: 0; transition: opacity .1s;
+        background: var(--kaart); border: 1px solid var(--lijn); border-radius: 10px;
+        box-shadow: 0 6px 24px -8px rgba(0, 0, 0, .35); padding: 9px 11px; font-size: .84rem; min-width: 120px;
+    }
+    #tip .tipkop { font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--inkt-zacht); margin-bottom: 5px; }
+    #tip .tiprij { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+    #tip .tiprij i { width: 12px; height: 2px; border-radius: 2px; flex: none; }
+    #tip .tiprij b { font-variant-numeric: tabular-nums; }
+    #tip .tiprij span { color: var(--inkt-zacht); }
+
+    /* ---------- toegangspoort en meldingen ---------- */
+    .poort { max-width: 440px; margin: 56px auto; }
+    .poort .kaart { padding: 24px; }
+    .poort p { color: var(--inkt-zacht); font-size: .9rem; }
+    .poort label { display: block; font-size: .8rem; font-weight: 600; margin: 14px 0 5px; }
+    .poort input { width: 100%; }
+    .melding { padding: 13px 15px; border-radius: 10px; border: 1px solid var(--lijn); background: var(--kaart); font-size: .9rem; margin-top: 16px; }
+    .melding.fout { border-color: var(--nul); }
+    .leeg { color: var(--inkt-zacht); font-size: .88rem; padding: 10px 0 14px; }
+    .bezig { opacity: .45; transition: opacity .15s; }
+    footer.voet { max-width: 1180px; margin: 28px auto 0; font-size: .8rem; color: var(--inkt-zacht); display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    .verborgen { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="kop">
+    <div>
+        <p class="plek">Navy Academy Oostende</p>
+        <h1>Statistieken EA-apps</h1>
+    </div>
+    <div class="rechts">
+        <button type="button" id="themaKnop" title="Licht of donker">Donker</button>
+        <button type="button" id="afmelden" class="verborgen">Sleutel wissen</button>
+    </div>
+</header>
+
+<!-- ---------- Poort: adres en sleutel ---------- -->
+<div class="poort" id="poort">
+    <div class="kaart">
+        <h2>Toegang</h2>
+        <p>Vul het adres van het Apps Script en je sleutel in. Beide worden alleen in deze
+            browser bewaard, niet in het bestand en niet in de repo.</p>
+        <label for="veldAdres">Adres van de webapp (eindigt op /exec)</label>
+        <input type="text" id="veldAdres" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" spellcheck="false">
+        <label for="veldSleutel">Sleutel</label>
+        <input type="password" id="veldSleutel" autocomplete="off">
+        <div style="margin-top:18px;display:flex;gap:8px">
+            <button type="button" class="knop-sterk" id="poortOk">Openen</button>
+            <button type="button" id="poortTest">Verbinding testen</button>
+        </div>
+        <div id="poortMelding"></div>
+    </div>
+</div>
+
+<!-- ---------- Het dashboard ---------- -->
+<main id="dashboard" class="verborgen">
+
+    <div class="balk">
+        <div class="groep" id="periode" role="group" aria-label="Periode">
+            <button type="button" data-dagen="7">7 dagen</button>
+            <button type="button" data-dagen="30" aria-pressed="true">30 dagen</button>
+            <button type="button" data-dagen="90">90 dagen</button>
+            <button type="button" data-dagen="365">Een jaar</button>
+        </div>
+        <div class="groep" id="appkeuze" role="group" aria-label="App">
+            <button type="button" data-app="" aria-pressed="true">Alle apps</button>
+            <button type="button" data-app="catering">Catering</button>
+            <button type="button" data-app="nmw">NMW</button>
+            <button type="button" data-app="tech">Tech</button>
+            <button type="button" data-app="deck">Deck</button>
+        </div>
+        <label class="vink"><input type="checkbox" id="metTest"> testdata meetellen</label>
+        <button type="button" id="vernieuw">Vernieuwen</button>
+        <button type="button" id="csv">CSV opslaan</button>
+    </div>
+
+    <div id="melding"></div>
+
+    <section class="cijfers" id="cijfers" aria-label="Kerncijfers"></section>
+
+    <div class="rooster">
+        <div class="kaart" id="kaartDagen">
+            <div class="kaartkop"><h2>Bezoeken per dag</h2>
+                <button type="button" class="wissel" data-voor="dagen">Tabel</button></div>
+            <p class="uitleg">Eén lijn per app. Een bezoek is één geopend scherm; ga met de muis over de grafiek voor de getallen.</p>
+            <div id="dagen"></div>
+        </div>
+    </div>
+
+    <div class="rooster twee">
+        <div class="kaart" id="kaartUren">
+            <div class="kaartkop"><h2>Op welk uur wordt de app gebruikt?</h2>
+                <button type="button" class="wissel" data-voor="uren">Tabel</button></div>
+            <p class="uitleg">Alle bezoeken in de periode, opgeteld per uur van de dag.</p>
+            <div id="uren"></div>
+        </div>
+        <div class="kaart" id="kaartDuur">
+            <div class="kaartkop"><h2>Hoe lang blijft men?</h2>
+                <button type="button" class="wissel" data-voor="duur">Tabel</button></div>
+            <p class="uitleg">Tijd per geopend scherm, in groepen.</p>
+            <div id="duur"></div>
+        </div>
+    </div>
+
+    <div class="rooster twee">
+        <div class="kaart" id="kaartVideos">
+            <div class="kaartkop"><h2>Meest bekeken video's</h2>
+                <button type="button" class="wissel" data-voor="videos">Tabel</button></div>
+            <p class="uitleg">Hoe vaak een instructievideo geopend werd, uit de lijst of vanuit een recept.</p>
+            <div id="videos"></div>
+        </div>
+        <div class="kaart" id="kaartRecepten">
+            <div class="kaartkop"><h2>Meest bekeken recepten</h2>
+                <button type="button" class="wissel" data-voor="recepten">Tabel</button></div>
+            <p class="uitleg">Alleen EA Catering heeft recepten.</p>
+            <div id="recepten"></div>
+        </div>
+    </div>
+
+    <div class="rooster drie">
+        <div class="kaart" id="kaartTaal">
+            <div class="kaartkop"><h2>Taal</h2>
+                <button type="button" class="wissel" data-voor="taal">Tabel</button></div>
+            <p class="uitleg">De taal die bij het bezoek aanstond.</p>
+            <div id="taal"></div>
+        </div>
+        <div class="kaart" id="kaartToestel">
+            <div class="kaartkop"><h2>Toestel</h2>
+                <button type="button" class="wissel" data-voor="toestel">Tabel</button></div>
+            <p class="uitleg">Geschat uit schermbreedte en aanraakscherm.</p>
+            <div id="toestel"></div>
+        </div>
+        <div class="kaart" id="kaartWeergave">
+            <div class="kaartkop"><h2>Geïnstalleerd of in de browser</h2>
+                <button type="button" class="wissel" data-voor="weergave">Tabel</button></div>
+            <p class="uitleg">"Webapp" betekent dat de app op het beginscherm staat.</p>
+            <div id="weergave"></div>
+        </div>
+    </div>
+
+    <div class="rooster twee">
+        <div class="kaart" id="kaartOnderdelen">
+            <div class="kaartkop"><h2>Onderdelen en tabbladen</h2>
+                <button type="button" class="wissel" data-voor="onderdelen">Tabel</button></div>
+            <p class="uitleg">Tabbladen en tools die aangeklikt werden, en losse pagina's die geopend werden.</p>
+            <div id="onderdelen"></div>
+        </div>
+        <div class="kaart" id="kaartCategorie">
+            <div class="kaartkop"><h2>Categorieën en favorieten</h2>
+                <button type="button" class="wissel" data-voor="categorie">Tabel</button></div>
+            <p class="uitleg">Welke categorieknoppen gebruikt worden, en hoe vaak er een favoriet bijkomt.</p>
+            <div id="categorie"></div>
+        </div>
+    </div>
+
+    <div class="rooster">
+        <div class="kaart" id="kaartZoek">
+            <div class="kaartkop"><h2>Waarop wordt gezocht?</h2></div>
+            <p class="uitleg">Rood betekent nul treffers. Dat is de interessantste lijst: daar zoekt iemand
+                iets wat er niet in staat.</p>
+            <div id="zoek"></div>
+        </div>
+    </div>
+
+    <footer class="voet" id="voet"></footer>
+</main>
+
+<div id="tip" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+    "use strict";
+
+    // Hier mag je het adres vast invullen; anders vraagt de pagina erom.
+    var ADRES_VAST = "";
+
+    var SL_ADRES = "nac-admin-adres";
+    var SL_SLEUTEL = "nac-admin-sleutel";
+    var SL_THEMA = "nac-admin-thema";
+
+    var APP_NAMEN = { catering: "EA Catering", nmw: "EA NMW", tech: "EA Tech", deck: "EA Deck", test: "Test", onbekend: "Onbekend" };
+    var APP_ORDE = ["catering", "nmw", "tech", "deck", "test", "onbekend"];
+    // Kleur hoort bij de app, niet bij zijn plaats in de lijst: filteren
+    // verft de overgebleven lijnen dus nooit om.
+    var APP_KLEUR = { catering: "--serie-1", nmw: "--serie-2", tech: "--serie-3", deck: "--serie-4", test: "--inkt-zacht", onbekend: "--inkt-zacht" };
+
+    var staat = { dagen: 30, app: "", metTest: false, data: null, tabellen: {} };
+
+    // ---------- hulpjes ----------
+    function $(id) { return document.getElementById(id); }
+    function veilig(fn) { try { return fn(); } catch (e) { return null; } }
+    function bewaard(k) { return veilig(function () { return localStorage.getItem(k); }); }
+    function bewaar(k, v) { veilig(function () { localStorage.setItem(k, v); }); }
+
+    function h(tag, attrs, tekst) {
+        var e = document.createElement(tag);
+        if (attrs) Object.keys(attrs).forEach(function (a) {
+            if (a === "class") e.className = attrs[a]; else e.setAttribute(a, attrs[a]);
+        });
+        if (tekst != null) e.textContent = String(tekst);   // nooit innerHTML: titels komen uit de Sheet
+        return e;
+    }
+    function s(tag, attrs, tekst) {
+        var e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        if (attrs) Object.keys(attrs).forEach(function (a) { e.setAttribute(a, attrs[a]); });
+        if (tekst != null) e.textContent = String(tekst);
+        return e;
+    }
+    function leeg(el) { while (el.firstChild) el.removeChild(el.firstChild); return el; }
+    function getal(n) { return (Math.round(n * 10) / 10).toLocaleString("nl-BE"); }
+    function kleur(token) { return getComputedStyle(document.documentElement).getPropertyValue(token).trim() || "#888"; }
+
+    function datumKort(d) {
+        var p = String(d).split("-");
+        return p.length === 3 ? p[2] + "/" + p[1] : String(d);
+    }
+    function tijdKort(sec) {
+        sec = Math.round(sec);
+        if (sec < 60) return sec + " sec";
+        var m = Math.floor(sec / 60), r = sec % 60;
+        if (sec >= 300) return m + " min";             // boven de vijf minuten zeggen seconden niets meer
+        return m + " min" + (r ? " " + r + " s" : "");
+    }
+
+    // ---------- gegevens ophalen (JSONP: geen CORS-gedoe met Apps Script) ----------
+    var cbTeller = 0;
+    function haal(params, klaar, mis) {
+        var adres = bewaard(SL_ADRES) || ADRES_VAST;
+        var sleutel = bewaard(SL_SLEUTEL);
+        if (!adres || !sleutel) return mis("Adres of sleutel ontbreekt.");
+
+        var naam = "nacCb" + (++cbTeller);
+        var tag = document.createElement("script");
+        var klok = setTimeout(function () { op(); mis("Geen antwoord binnen 30 seconden. Staat de webapp op “Iedereen”?"); }, 30000);
+
+        function op() { clearTimeout(klok); try { delete window[naam]; } catch (e) { window[naam] = undefined; } if (tag.parentNode) tag.parentNode.removeChild(tag); }
+
+        window[naam] = function (data) { op(); if (data && data.ok === false) mis(data.fout || "Onbekende fout."); else klaar(data); };
+        tag.onerror = function () { op(); mis("Het adres is niet bereikbaar. Controleer het webadres van de implementatie."); };
+
+        var q = new URLSearchParams(params);
+        q.set("sleutel", sleutel);
+        q.set("callback", naam);
+        tag.src = adres + (adres.indexOf("?") === -1 ? "?" : "&") + q.toString();
+        document.head.appendChild(tag);
+    }
+
+    // ---------- tooltip ----------
+    var tip = $("tip");
+    function toonTip(x, y, kop, rijen) {
+        leeg(tip);
+        tip.appendChild(h("div", { class: "tipkop" }, kop));
+        rijen.forEach(function (r) {
+            var rij = h("div", { class: "tiprij" });
+            var links = h("span");
+            if (r.kleur) { var i = h("i"); i.style.background = r.kleur; links.appendChild(i); }
+            links.appendChild(document.createTextNode(" " + r.naam));
+            rij.appendChild(links);
+            rij.appendChild(h("b", null, r.waarde));
+            tip.appendChild(rij);
+        });
+        tip.style.opacity = "1";
+        var b = tip.getBoundingClientRect();
+        var lx = Math.min(Math.max(8, x + 14), innerWidth - b.width - 8);
+        var ly = Math.min(Math.max(8, y - b.height - 12), innerHeight - b.height - 8);
+        tip.style.left = lx + "px";
+        tip.style.top = ly + "px";
+    }
+    function verbergTip() { tip.style.opacity = "0"; }
+    addEventListener("scroll", verbergTip, { passive: true });
+
+    // ---------- grafiek: lijnen per dag ----------
+    function lijnen(bak, dagen, series) {
+        leeg(bak);
+        if (!dagen.length || !series.length) { bak.appendChild(h("p", { class: "leeg" }, "Nog geen bezoeken in deze periode.")); return; }
+
+        var legenda = h("ul", { class: "legenda" });
+        series.forEach(function (se) {
+            var li = h("li");
+            var i = h("i"); i.style.background = se.kleur; li.appendChild(i);
+            li.appendChild(document.createTextNode(se.naam));
+            legenda.appendChild(li);
+        });
+        bak.appendChild(legenda);
+
+        var B = 760, H = 240, mL = 38, mR = 76, mT = 10, mB = 26;
+        var pw = B - mL - mR, ph = H - mT - mB;
+        var max = 0;
+        series.forEach(function (se) { se.waarden.forEach(function (v) { if (v > max) max = v; }); });
+        max = Math.max(max, 1);
+        var stap = Math.pow(10, Math.floor(Math.log10(max)));
+        var top = Math.ceil(max / stap) * stap;
+        if (top / max > 2 && top / 2 >= max) top = top / 2;
+
+        var x = function (i) { return mL + (dagen.length === 1 ? pw / 2 : i * pw / (dagen.length - 1)); };
+        var y = function (v) { return mT + ph - (v / top) * ph; };
+
+        var svg = s("svg", { viewBox: "0 0 " + B + " " + H, role: "img", "aria-label": "Bezoeken per dag" });
+
+        [0, .5, 1].forEach(function (f) {
+            var yy = mT + ph - f * ph;
+            svg.appendChild(s("line", { x1: mL, x2: mL + pw, y1: yy, y2: yy, class: "as-lijn" }));
+            svg.appendChild(s("text", { x: mL - 8, y: yy + 4, "text-anchor": "end", class: "as-tekst" }, getal(Math.round(top * f))));
+        });
+
+        var elke = Math.max(1, Math.ceil(dagen.length / 8));
+        var laatsteX = -99;
+        dagen.forEach(function (d, i) {
+            if (i % elke && i !== dagen.length - 1) return;
+            if (x(i) - laatsteX < 46) return;          // anders plakken twee datums aan elkaar
+            laatsteX = x(i);
+            svg.appendChild(s("text", { x: x(i), y: H - 6, "text-anchor": "middle", class: "as-tekst" }, datumKort(d)));
+        });
+
+        var li = dagen.length - 1;
+        series.forEach(function (se) {
+            var pad = se.waarden.map(function (v, i) { return (i ? "L" : "M") + x(i) + " " + y(v); }).join(" ");
+            svg.appendChild(s("path", { d: pad, fill: "none", stroke: se.kleur, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+            svg.appendChild(s("circle", { cx: x(li), cy: y(se.waarden[li]), r: 3.5, fill: se.kleur, stroke: kleur("--kaart"), "stroke-width": 2 }));
+        });
+
+        // Naam bij het einde van elke lijn, maar eerst uit elkaar schuiven:
+        // liggen de lijnen dicht bij elkaar, dan zouden de namen op elkaar vallen.
+        if (series.length > 1) {
+            var etiketten = series.map(function (se) { return { se: se, y: y(se.waarden[li]) }; })
+                .sort(function (a, b) { return a.y - b.y; });
+            for (var q = 1; q < etiketten.length; q++) {
+                if (etiketten[q].y - etiketten[q - 1].y < 13) etiketten[q].y = etiketten[q - 1].y + 13;
+            }
+            var over = etiketten.length ? etiketten[etiketten.length - 1].y - (mT + ph) : 0;
+            if (over > 0) etiketten.forEach(function (e) { e.y -= over; });
+            etiketten.forEach(function (e) {
+                svg.appendChild(s("text", { x: x(li) + 9, y: e.y + 4, class: "as-tekst", fill: e.se.kleur, "font-weight": "600" }, e.se.kort));
+            });
+        }
+
+        var haar = s("line", { x1: 0, x2: 0, y1: mT, y2: mT + ph, stroke: kleur("--inkt-zacht"), "stroke-width": 1, opacity: 0 });
+        svg.appendChild(haar);
+        var vlak = s("rect", { x: mL, y: mT, width: pw, height: ph, fill: "transparent" });
+        svg.appendChild(vlak);
+
+        function kijk(ev) {
+            var vak = svg.getBoundingClientRect();
+            var rel = (ev.clientX - vak.left) / vak.width * B;
+            var i = Math.round((rel - mL) / (pw || 1) * (dagen.length - 1));
+            i = Math.max(0, Math.min(dagen.length - 1, i));
+            haar.setAttribute("x1", x(i)); haar.setAttribute("x2", x(i)); haar.setAttribute("opacity", .5);
+            toonTip(ev.clientX, vak.top + mT, dagen[i], series.map(function (se) {
+                return { naam: se.naam, waarde: getal(se.waarden[i]), kleur: se.kleur };
+            }));
+        }
+        vlak.addEventListener("pointermove", kijk);
+        vlak.addEventListener("pointerleave", function () { haar.setAttribute("opacity", 0); verbergTip(); });
+        bak.appendChild(svg);
+    }
+
+    // ---------- grafiek: staven (uur van de dag) ----------
+    function staven(bak, punten) {
+        leeg(bak);
+        var totaal = punten.reduce(function (a, p) { return a + p.waarde; }, 0);
+        if (!totaal) { bak.appendChild(h("p", { class: "leeg" }, "Nog geen bezoeken in deze periode.")); return; }
+
+        var B = 560, H = 200, mL = 32, mR = 6, mT = 8, mB = 24;
+        var pw = B - mL - mR, ph = H - mT - mB;
+        var max = Math.max.apply(null, punten.map(function (p) { return p.waarde; })) || 1;
+        var breed = Math.min(24, pw / punten.length - 2);
+        var svg = s("svg", { viewBox: "0 0 " + B + " " + H, role: "img", "aria-label": "Bezoeken per uur" });
+
+        [0, 1].forEach(function (f) {
+            var yy = mT + ph - f * ph;
+            svg.appendChild(s("line", { x1: mL, x2: mL + pw, y1: yy, y2: yy, class: "as-lijn" }));
+            svg.appendChild(s("text", { x: mL - 7, y: yy + 4, "text-anchor": "end", class: "as-tekst" }, getal(Math.round(max * f))));
+        });
+
+        punten.forEach(function (p, i) {
+            var hh = p.waarde / max * ph;
+            var cx = mL + (i + .5) * pw / punten.length;
+            var g = s("g");
+            // 4px ronde bovenkant, vierkant op de basislijn
+            if (hh > 0) {
+                var r = Math.min(4, hh);
+                var xx = cx - breed / 2, yy = mT + ph - hh;
+                g.appendChild(s("path", {
+                    d: "M" + xx + " " + (mT + ph) + " L" + xx + " " + (yy + r) +
+                        " Q" + xx + " " + yy + " " + (xx + r) + " " + yy +
+                        " L" + (xx + breed - r) + " " + yy + " Q" + (xx + breed) + " " + yy + " " + (xx + breed) + " " + (yy + r) +
+                        " L" + (xx + breed) + " " + (mT + ph) + " Z",
+                    fill: kleur("--staaf")
+                }));
+            }
+            g.appendChild(s("rect", { x: cx - pw / punten.length / 2, y: mT, width: pw / punten.length, height: ph, fill: "transparent" }));
+            g.addEventListener("pointermove", function (ev) {
+                toonTip(ev.clientX, ev.clientY, p.label, [{ naam: "bezoeken", waarde: getal(p.waarde) }]);
+            });
+            g.addEventListener("pointerleave", verbergTip);
+            svg.appendChild(g);
+            if (i % 3 === 0) svg.appendChild(s("text", { x: cx, y: H - 6, "text-anchor": "middle", class: "as-tekst" }, p.kort));
+        });
+        bak.appendChild(svg);
+    }
+
+    // ---------- balkenlijst ----------
+    function balken(bak, items, opties) {
+        opties = opties || {};
+        leeg(bak);
+        if (!items.length) { bak.appendChild(h("p", { class: "leeg" }, opties.leegTekst || "Nog niets gemeten in deze periode.")); return; }
+        var max = Math.max.apply(null, items.map(function (i) { return i.waarde; })) || 1;
+        var wrap = h("div", { class: "balken" });
+        items.forEach(function (it) {
+            var rij = h("div", { class: "balkrij" });
+            var et = h("div", { class: "etiket" });
+            if (it.beeld) {
+                var img = h("img", { src: it.beeld, alt: "", loading: "lazy", decoding: "async" });
+                img.onerror = function () { this.remove(); };   // geen leeg blokje als YouTube niet laadt
+                et.appendChild(img);
+            }
+            var naam = h("span", { title: it.naam }, it.naam);
+            if (it.link) {
+                var a = h("a", { href: it.link, target: "_blank", rel: "noopener noreferrer" });
+                a.appendChild(naam); et.appendChild(a);
+            } else et.appendChild(naam);
+            rij.appendChild(et);
+            rij.appendChild(h("div", { class: "getal" }, getal(it.waarde) + (opties.eenheid ? " " + opties.eenheid : "")));
+            var spoor = h("div", { class: "spoor" });
+            var vul = h("div", { class: "vul" });
+            vul.style.width = Math.max(2, it.waarde / max * 100) + "%";
+            spoor.appendChild(vul); rij.appendChild(spoor);
+            wrap.appendChild(rij);
+        });
+        bak.appendChild(wrap);
+    }
+
+    function tabel(bak, koppen, rijen) {
+        leeg(bak);
+        if (!rijen.length) { bak.appendChild(h("p", { class: "leeg" }, "Nog niets gemeten in deze periode.")); return; }
+        var bakje = h("div", { class: "tabelbak" });
+        var t = h("table");
+        var thead = h("thead"), tr = h("tr");
+        koppen.forEach(function (k, i) { tr.appendChild(h("th", i ? { class: "getal" } : null, k)); });
+        thead.appendChild(tr); t.appendChild(thead);
+        var tb = h("tbody");
+        rijen.forEach(function (r) {
+            var rr = h("tr", r.nul ? { class: "nul" } : null);
+            (r.cellen || r).forEach(function (c, i) { rr.appendChild(h("td", i ? { class: "getal" } : null, c)); });
+            tb.appendChild(rr);
+        });
+        t.appendChild(tb); bakje.appendChild(t); bak.appendChild(bakje);
+    }
+
+    // ---------- gegevens kneden ----------
+    function pasFilter(rij, appIndex) {
+        var app = String(rij[appIndex] || "");
+        if (!staat.metTest && (app === "test")) return false;
+        if (staat.app && app !== staat.app) return false;
+        return true;
+    }
+
+    function dagRijen(type) {
+        return (staat.data.dag || []).filter(function (r) { return r[2] === type && pasFilter(r, 1); });
+    }
+    function totaalRijen(type) {
+        return (staat.data.totaal || []).filter(function (r) { return r[1] === type && pasFilter(r, 0); });
+    }
+
+    function somPer(rijen, sleutelIndex, aantalIndex) {
+        var kaart = {};
+        rijen.forEach(function (r) {
+            var k = String(r[sleutelIndex] || "");
+            kaart[k] = (kaart[k] || 0) + (Number(r[aantalIndex]) || 0);
+        });
+        return kaart;
+    }
+    function naarLijst(kaart, maxN) {
+        var lijst = Object.keys(kaart).map(function (k) { return { naam: k || "(leeg)", waarde: kaart[k] }; });
+        lijst.sort(function (a, b) { return b.waarde - a.waarde; });
+        return maxN ? lijst.slice(0, maxN) : lijst;
+    }
+    function dagenReeks() {
+        var r = [], d = new Date(staat.data.tot + "T12:00:00");
+        for (var i = staat.dagen - 1; i >= 0; i--) {
+            var x = new Date(d.getTime() - i * 86400000);
+            r.push(x.toISOString().slice(0, 10));
+        }
+        return r;
+    }
+
+    // ---------- tekenen ----------
+    function teken() {
+        var d = staat.data;
+        if (!d) return;
+
+        // --- kerncijfers ---
+        var bezoek = dagRijen("bezoek"), sessies = dagRijen("sessies");
+        var totBezoek = bezoek.reduce(function (a, r) { return a + Number(r[5] || 0); }, 0);
+        var totSessies = sessies.reduce(function (a, r) { return a + Number(r[5] || 0); }, 0);
+        var totVideo = totaalRijen("video").reduce(function (a, r) { return a + Number(r[4] || 0); }, 0);
+        var totRecept = totaalRijen("recept").reduce(function (a, r) { return a + Number(r[4] || 0); }, 0);
+
+        var duurRijen = dagRijen("duur");
+        var duurSom = 0, duurN = 0;
+        duurRijen.forEach(function (r) { var sec = Number(r[3]) || 0, n = Number(r[5]) || 0; duurSom += sec * n; duurN += n; });
+
+        var weergave = somPer(dagRijen("weergave"), 3, 5);
+        var webappDeel = (weergave.webapp || 0) + (weergave.browser || 0) > 0
+            ? Math.round((weergave.webapp || 0) / ((weergave.webapp || 0) + (weergave.browser || 0)) * 100) : null;
+
+        var kern = [
+            { naam: "Bezoeken", waarde: getal(totBezoek), onder: "geopende schermen" },
+            { naam: "Verschillende bezoeken", waarde: getal(totSessies), onder: "per sessie geteld" },
+            { naam: "Video's geopend", waarde: getal(totVideo), onder: "" },
+            { naam: "Recepten geopend", waarde: getal(totRecept), onder: "" },
+            { naam: "Gemiddeld per scherm", waarde: duurN ? tijdKort(duurSom / duurN) : "–", onder: duurN ? "" : "nog te weinig gegevens" },
+            { naam: "Als webapp", waarde: webappDeel === null ? "–" : webappDeel + "%", onder: "op het beginscherm" }
+        ];
+        var bak = leeg($("cijfers"));
+        kern.forEach(function (k) {
+            var kaart = h("div", { class: "cijfer" });
+            kaart.appendChild(h("p", { class: "naam" }, k.naam));
+            kaart.appendChild(h("p", { class: "waarde" }, k.waarde));
+            if (k.onder) kaart.appendChild(h("p", { class: "onder" }, k.onder));
+            bak.appendChild(kaart);
+        });
+
+        // --- bezoeken per dag ---
+        var reeks = dagenReeks();
+        var perApp = {};
+        bezoek.forEach(function (r) {
+            var app = String(r[1]);
+            (perApp[app] = perApp[app] || {})[String(r[0])] = (perApp[app][String(r[0])] || 0) + Number(r[5] || 0);
+        });
+        var series = APP_ORDE.filter(function (a) { return perApp[a]; }).map(function (a) {
+            return {
+                naam: APP_NAMEN[a] || a,
+                kort: (APP_NAMEN[a] || a).replace(/^EA /, ""),
+                kleur: kleur(APP_KLEUR[a] || "--staaf"),
+                waarden: reeks.map(function (d) { return perApp[a][d] || 0; })
+            };
+        });
+        if (staat.tabellen.dagen) {
+            tabel($("dagen"), ["Dag"].concat(series.map(function (x) { return x.naam; })),
+                reeks.map(function (d, i) { return [datumKort(d)].concat(series.map(function (x) { return getal(x.waarden[i]); })); }));
+        } else {
+            lijnen($("dagen"), reeks, series);
+        }
+
+        // --- per uur ---
+        var uren = somPer(dagRijen("uur"), 3, 5);
+        var urenPunten = [];
+        for (var u = 0; u < 24; u++) {
+            var sl = ("0" + u).slice(-2);
+            urenPunten.push({ label: sl + ":00 – " + sl + ":59", kort: sl + "u", waarde: uren[sl] || 0 });
+        }
+        if (staat.tabellen.uren) tabel($("uren"), ["Uur", "Bezoeken"], urenPunten.filter(function (p) { return p.waarde; }).map(function (p) { return [p.label, getal(p.waarde)]; }));
+        else staven($("uren"), urenPunten);
+
+        // --- verblijfsduur ---
+        var groepen = [
+            { naam: "tot 15 seconden", van: 0, tot: 15 },
+            { naam: "15 sec – 1 min", van: 15, tot: 60 },
+            { naam: "1 – 3 minuten", van: 60, tot: 180 },
+            { naam: "3 – 10 minuten", van: 180, tot: 600 },
+            { naam: "langer dan 10 minuten", van: 600, tot: 1e9 }
+        ].map(function (g) {
+            g.waarde = duurRijen.reduce(function (a, r) {
+                var sec = Number(r[3]) || 0;
+                return a + (sec >= g.van && sec < g.tot ? Number(r[5] || 0) : 0);
+            }, 0);
+            return g;
+        });
+        if (staat.tabellen.duur) tabel($("duur"), ["Verblijfsduur", "Aantal"], groepen.map(function (g) { return [g.naam, getal(g.waarde)]; }));
+        else balken($("duur"), groepen.filter(function (g) { return g.waarde; }), { leegTekst: "Nog geen verblijfstijden gemeten." });
+
+        // --- video's ---
+        var vKaart = {};
+        totaalRijen("video").forEach(function (r) {
+            var id = String(r[2] || ""), stukken = String(r[3] || "").split("|");
+            var titel = (stukken[0] || "").trim();
+            var v = vKaart[id] = vKaart[id] || { id: id, titel: titel, waarde: 0, lijst: 0, recept: 0 };
+            if (!v.titel && titel) v.titel = titel;
+            v.waarde += Number(r[4] || 0);
+            if ((stukken[1] || "").trim() === "recept") v.recept += Number(r[4] || 0); else v.lijst += Number(r[4] || 0);
+        });
+        var videos = Object.keys(vKaart).map(function (k) { return vKaart[k]; });
+        videos.sort(function (a, b) { return b.waarde - a.waarde; });
+        if (staat.tabellen.videos) {
+            tabel($("videos"), ["Video", "Uit de lijst", "Uit een recept", "Totaal"],
+                videos.map(function (v) { return [v.titel || v.id, getal(v.lijst), getal(v.recept), getal(v.waarde)]; }));
+        } else {
+            balken($("videos"), videos.slice(0, 15).map(function (v) {
+                return {
+                    naam: v.titel || v.id, waarde: v.waarde,
+                    beeld: "https://img.youtube.com/vi/" + encodeURIComponent(v.id) + "/default.jpg",
+                    link: "https://www.youtube.com/watch?v=" + encodeURIComponent(v.id)
+                };
+            }), { leegTekst: "Nog geen video's geopend in deze periode." });
+        }
+
+        // --- recepten ---
+        var recepten = naarLijst(somPer(totaalRijen("recept"), 2, 4));
+        if (staat.tabellen.recepten) tabel($("recepten"), ["Recept", "Keer geopend"], recepten.map(function (r) { return [r.naam, getal(r.waarde)]; }));
+        else balken($("recepten"), recepten.slice(0, 15), { leegTekst: "Nog geen recepten geopend in deze periode." });
+
+        // --- taal, toestel, weergave ---
+        var taalNaam = { nl: "Nederlands", fr: "Frans", en: "Engels" };
+        var taal = naarLijst(somPer(dagRijen("taal"), 3, 5)).map(function (t) { return { naam: taalNaam[t.naam] || t.naam, waarde: t.waarde }; });
+        if (staat.tabellen.taal) tabel($("taal"), ["Taal", "Bezoeken"], taal.map(function (t) { return [t.naam, getal(t.waarde)]; }));
+        else balken($("taal"), taal);
+
+        var toestel = naarLijst(somPer(dagRijen("toestel"), 3, 5));
+        if (staat.tabellen.toestel) tabel($("toestel"), ["Toestel", "Bezoeken"], toestel.map(function (t) { return [t.naam, getal(t.waarde)]; }));
+        else balken($("toestel"), toestel);
+
+        var wg = naarLijst(somPer(dagRijen("weergave"), 3, 5)).map(function (w) {
+            return { naam: w.naam === "webapp" ? "Als webapp geopend" : "In de browser", waarde: w.waarde };
+        });
+        var installaties = dagRijen("installatie").reduce(function (a, r) { return a + Number(r[5] || 0); }, 0);
+        if (staat.tabellen.weergave) tabel($("weergave"), ["Manier", "Bezoeken"], wg.map(function (w) { return [w.naam, getal(w.waarde)]; }));
+        else {
+            balken($("weergave"), wg);
+            if (installaties) $("weergave").appendChild(h("p", { class: "uitleg" }, installaties + " keer nieuw geïnstalleerd in deze periode."));
+        }
+
+        // --- onderdelen: tabbladen, tools, pagina's ---
+        var ond = {};
+        var tabNaam = { tabVideos: "Tabblad Video's", tabRecepten: "Tabblad Recepten", favorieten: "Mijn favorieten" };
+        dagRijen("tab").forEach(function (r) { var k = tabNaam[r[3]] || String(r[3]); ond[k] = (ond[k] || 0) + Number(r[5] || 0); });
+        dagRijen("tool").forEach(function (r) { var k = "Tool: " + String(r[3]); ond[k] = (ond[k] || 0) + Number(r[5] || 0); });
+        bezoek.forEach(function (r) {
+            if (String(r[3]) === "index" || !String(r[3])) return;
+            var k = "Pagina: " + String(r[3]); ond[k] = (ond[k] || 0) + Number(r[5] || 0);
+        });
+        var onderdelen = naarLijst(ond);
+        if (staat.tabellen.onderdelen) tabel($("onderdelen"), ["Onderdeel", "Keer gebruikt"], onderdelen.map(function (o) { return [o.naam, getal(o.waarde)]; }));
+        else balken($("onderdelen"), onderdelen.slice(0, 14));
+
+        // --- categorieën en favorieten ---
+        var cat = naarLijst(somPer(dagRijen("categorie"), 3, 5), 10);
+        var favAan = totaalRijen("favoriet").filter(function (r) { return String(r[3]) === "aan"; }).reduce(function (a, r) { return a + Number(r[4] || 0); }, 0);
+        var favUit = totaalRijen("favoriet").filter(function (r) { return String(r[3]) === "uit"; }).reduce(function (a, r) { return a + Number(r[4] || 0); }, 0);
+        if (staat.tabellen.categorie) {
+            tabel($("categorie"), ["Categorie", "Keer gekozen"], cat.map(function (c) { return [c.naam, getal(c.waarde)]; })
+                .concat([["Favoriet aangezet", getal(favAan)], ["Favoriet weggehaald", getal(favUit)]]));
+        } else {
+            balken($("categorie"), cat);
+            var fv = h("p", { class: "uitleg" }, favAan + " keer een favoriet aangezet, " + favUit + " keer weggehaald.");
+            fv.style.marginTop = "14px";
+            $("categorie").appendChild(fv);
+        }
+
+        // --- zoekopdrachten ---
+        var zKaart = {};
+        totaalRijen("zoek").forEach(function (r) {
+            var vraag = String(r[2] || ""), stukken = String(r[3] || "").split("|");
+            var waar = (stukken[0] || "").trim(), tref = (stukken[1] || "").trim();
+            var k = vraag + "\u0001" + waar;
+            var z = zKaart[k] = zKaart[k] || { vraag: vraag, waar: waar, treffers: tref, waarde: 0 };
+            z.waarde += Number(r[4] || 0);
+            if (tref !== "" && tref !== "?" && (z.treffers === "" || z.treffers === "?")) z.treffers = tref;
+        });
+        var zoek = Object.keys(zKaart).map(function (k) { return zKaart[k]; });
+        zoek.sort(function (a, b) {
+            var an = a.treffers === "0" ? 1 : 0, bn = b.treffers === "0" ? 1 : 0;
+            return bn - an || b.waarde - a.waarde;     // eerst de nul-treffers
+        });
+        var waarNaam = { videos: "video's", recepten: "recepten", bestellijst: "bestellijst" };
+        tabel($("zoek"), ["Zoekterm", "Waar", "Treffers", "Keer gezocht"],
+            zoek.slice(0, 60).map(function (z) {
+                return {
+                    nul: z.treffers === "0",
+                    cellen: [z.vraag, waarNaam[z.waar] || z.waar || "?", z.treffers === "?" ? "onbekend" : z.treffers, getal(z.waarde)]
+                };
+            }));
+
+        // --- voet ---
+        var voet = leeg($("voet"));
+        voet.appendChild(h("span", null, "Periode " + d.vanaf + " t/m " + d.tot));
+        voet.appendChild(h("span", null, d.ruweRegels + " ruwe regels in de Sheet"));
+        if (d.laatsteGebeurtenis) voet.appendChild(h("span", null, "Laatste gebeurtenis: " + new Date(d.laatsteGebeurtenis).toLocaleString("nl-BE")));
+        voet.appendChild(h("span", null, "Bijgewerkt: " + new Date(d.bijgewerkt).toLocaleTimeString("nl-BE")));
+        voet.appendChild(h("span", null, "Anonieme cijfers – geen namen, geen IP-adressen."));
+    }
+
+    // ---------- laden ----------
+    function laad() {
+        var m = leeg($("melding"));
+        $("dashboard").classList.add("bezig");
+        haal({ actie: "overzicht", dagen: staat.dagen }, function (data) {
+            staat.data = data;
+            $("dashboard").classList.remove("bezig");
+            if (!data.dag.length && !data.totaal.length) {
+                var mel = h("div", { class: "melding" });
+                mel.appendChild(h("b", null, "Er is nog niets gemeten. "));
+                mel.appendChild(document.createTextNode(
+                    "Dat is normaal zolang nac-stats.js nog niet in de apps staat, of zolang niemand de app geopend heeft. " +
+                    "Open de app zelf één keer, wacht een halve minuut en vernieuw deze pagina."));
+                $("melding").appendChild(mel);
+            }
+            teken();
+        }, function (fout) {
+            $("dashboard").classList.remove("bezig");
+            var mel = h("div", { class: "melding fout" });
+            mel.appendChild(h("b", null, "Ophalen mislukt. "));
+            mel.appendChild(document.createTextNode(fout));
+            leeg($("melding")).appendChild(mel);
+        });
+    }
+
+    // ---------- bediening ----------
+    function groepKlik(id, sleutel, omzet) {
+        $(id).addEventListener("click", function (e) {
+            var b = e.target.closest("button"); if (!b) return;
+            [].forEach.call(this.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b); });
+            staat[sleutel] = omzet(b);
+            if (sleutel === "dagen") laad(); else teken();
+        });
+    }
+    groepKlik("periode", "dagen", function (b) { return Number(b.dataset.dagen); });
+    groepKlik("appkeuze", "app", function (b) { return b.dataset.app; });
+
+    $("metTest").addEventListener("change", function () { staat.metTest = this.checked; teken(); });
+    $("vernieuw").addEventListener("click", laad);
+
+    document.addEventListener("click", function (e) {
+        var w = e.target.closest(".wissel"); if (!w) return;
+        var k = w.dataset.voor;
+        staat.tabellen[k] = !staat.tabellen[k];
+        w.textContent = staat.tabellen[k] ? "Grafiek" : "Tabel";
+        teken();
+    });
+
+    $("csv").addEventListener("click", function () {
+        if (!staat.data) return;
+        var regels = [["soort", "datum", "app", "type", "sleutel", "extra", "aantal"]];
+        (staat.data.dag || []).forEach(function (r) { regels.push(["dag", r[0], r[1], r[2], r[3], r[4], r[5]]); });
+        (staat.data.totaal || []).forEach(function (r) { regels.push(["periode", staat.data.vanaf + ".." + staat.data.tot, r[0], r[1], r[2], r[3], r[4]]); });
+        var csv = "﻿" + regels.map(function (r) {
+            return r.map(function (c) { return '"' + String(c == null ? "" : c).replace(/"/g, '""') + '"'; }).join(";");
+        }).join("\r\n");
+        var a = h("a", { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: "nac-statistieken-" + staat.data.tot + ".csv" });
+        document.body.appendChild(a); a.click(); a.remove();
+    });
+
+    // thema
+    function zetThema(t) {
+        if (t) document.documentElement.setAttribute("data-thema", t);
+        else document.documentElement.removeAttribute("data-thema");
+        var donkerNu = t === "donker" || (!t && matchMedia("(prefers-color-scheme: dark)").matches);
+        $("themaKnop").textContent = donkerNu ? "Licht" : "Donker";
+        if (staat.data) teken();     // kleuren uit CSS opnieuw uitlezen
+    }
+    $("themaKnop").addEventListener("click", function () {
+        var nu = bewaard(SL_THEMA);
+        var volgend = nu === "donker" ? "licht" : "donker";
+        bewaar(SL_THEMA, volgend); zetThema(volgend);
+    });
+    zetThema(bewaard(SL_THEMA));
+
+    // poort
+    function poortMelding(tekst, fout) {
+        var m = leeg($("poortMelding"));
+        m.appendChild(h("div", { class: "melding" + (fout ? " fout" : "") }, tekst));
+    }
+    function open() {
+        $("poort").classList.add("verborgen");
+        $("dashboard").classList.remove("verborgen");
+        $("afmelden").classList.remove("verborgen");
+        laad();
+    }
+    $("poortOk").addEventListener("click", function () {
+        var a = $("veldAdres").value.trim(), k = $("veldSleutel").value.trim();
+        if (!a || !k) return poortMelding("Vul beide velden in.", true);
+        if (a.indexOf("http") !== 0) return poortMelding("Het adres moet met https:// beginnen en op /exec eindigen.", true);
+        bewaar(SL_ADRES, a); bewaar(SL_SLEUTEL, k); open();
+    });
+    $("poortTest").addEventListener("click", function () {
+        var a = $("veldAdres").value.trim(), k = $("veldSleutel").value.trim();
+        if (!a || !k) return poortMelding("Vul beide velden in.", true);
+        bewaar(SL_ADRES, a); bewaar(SL_SLEUTEL, k);
+        poortMelding("Bezig met testen…");
+        haal({ actie: "zelftest" }, function (d) {
+            poortMelding("Verbonden met “" + d.sheet + "”. " + d.ruweRegels + " ruwe regels, " +
+                d.samenvattingsregels + " samenvattingsregels. Nachtelijke samenvatting: " + d.nachtelijkeSamenvatting + ".");
+        }, function (f) { poortMelding(f, true); });
+    });
+    $("afmelden").addEventListener("click", function () {
+        veilig(function () { localStorage.removeItem(SL_SLEUTEL); });
+        location.reload();
+    });
+
+    if ((bewaard(SL_ADRES) || ADRES_VAST) && bewaard(SL_SLEUTEL)) open();
+    else {
+        $("veldAdres").value = bewaard(SL_ADRES) || ADRES_VAST || "";
+        $("poort").classList.remove("verborgen");
+    }
+})();
+</script>
+</body>
+</html>
