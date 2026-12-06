@@ -24,6 +24,7 @@ const CACHE = PREFIX + VERSIE;
 const BESTANDEN = [
     "./", "./index.html",
     "./styles.css", "./recepten.css",
+    "./nac-stats.js",
     "./data.js", "./app.js", "./favorieten.js", "./recepten.js",
     "./recepten-data.js", "./recepten-fr.js", "./videos.js",
     "./bestellijst.css", "./bestellijst.js", "./producten.js", "./bestellijst.html",
